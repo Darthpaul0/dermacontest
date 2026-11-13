@@ -1,40 +1,51 @@
 # Fuentes de información — Dermacontest (paso 2)
 
-Revisión realizada con acceso directo a las webs (`curl`). Los años de las convocatorias son los que aparecen en la web de AEDV en el momento de la revisión.
+Revisión realizada con acceso directo a las webs (`curl`, sin navegador). Los años de las convocatorias son los que aparecen en cada web en el momento de la revisión.
 
 ## 1. Fuente principal: AEDV (Academia Española de Dermatología y Venereología)
 
 | Campo | Valor |
 |---|---|
-| URL | https://aedv.es/becas/ |
-| Tipo | Oficial (sociedad científica nacional) |
-| Estado | ✅ Accesible (HTTP 200) |
-| Qué publica | Becas, premios, ayudas y concursos: congreso nacional, premios propios, becas FPS, ayudas de investigación, concursos de residentes |
+| Web de convocatorias | https://aedv.es/becas/ |
+| Anuncio de convocatoria 2026 | https://aedv.es/la-academia-y-su-fundacion-lanzan-la-convocatoria-de-becas-y-premios-2026/ |
+| Tipo | Oficial (academia/sociedad científica nacional) |
+| Estado | ✅ Accesible |
+| Qué publica | Premios del congreso, concursos para residentes, becas y ayudas de investigación |
 | Formato | Listado en HTML + bases de cada convocatoria en PDF (`/wp-content/uploads/...`) |
 
-**Convocatorias detectadas en la página (2026):**
-- Congreso Nacional 2026: Premio García Pérez (mejor comunicación), Premio Gómez Orbaneja (mejor póster), Premio Mejor Póster de Tricología
-- Becas y ayudas AEDV 2026: **Concurso Casos Clínicos Residentes 2026**, Premio Profesor Giménez Camarasa, Premio Mejor trabajo sobre eczema de manos, Premio Miguel Armijo (artículo en actas), Beca Innovación e IA
-- Becas y ayudas FPS 2026: Beca Juan de Azúa (Unidad de Investigación), Ayuda para proyecto de investigación, Beca "Excelencia AEDV" (centros extranjeros), EUROMELANOMA (proyecto de investigación y actividad original), Premio a proyecto de cooperación dermatológica, Beca IFID (intercambio internacional), Premio trabajo académico sobre dermatología solidaria
+**Convocatorias 2026 detectadas:**
+- **Premios propios del congreso nacional:** Premio García Pérez (mejor comunicación), Premio Gómez Orbaneja (mejor póster), Premio Mejor Póster de Tricología
+- **Becas y ayudas AEDV:** **Concurso Casos Clínicos Residentes 2026**, Premio Profesor Giménez Camarasa, Premio mejor trabajo sobre eczema de manos, Premio Miguel Armijo (artículo en actas), Beca Innovación e IA
+- **Becas y ayudas de la Fundación Piel Sana:** Beca Juan de Azúa (Unidad de Investigación), Ayuda para proyecto de investigación, Beca "Excelencia AEDV" (centros extranjeros), EUROMELANOMA (proyecto de investigación y actividad original), Premio a proyecto de cooperación dermatológica, Beca IFID (intercambio internacional), Premio a trabajo académico sobre dermatología solidaria
 
 **Notas:**
 - https://aedv.es/premios redirige a una convocatoria de 2012 (obsoleta). Usar solo `/becas/`.
-- No se ha descargado ni leído cada PDF: plazos, dotación y requisitos (p. ej. si son solo para residentes) hay que extraerlos de cada uno en el paso 3.
-- Es la fuente más relevante: ya agrupa la mayoría de premios de laboratorios (ver sección 3).
+- No he abierto los PDF: plazos, dotación y requisitos hay que extraerlos de cada uno en el paso 3.
+- El grupo de residentes de AEDV existe (`/institucional/grupos-de-trabajo/`), pero su página directa devuelve 404. No he encontrado en ella convocatorias propias.
 
-## 2. Otras fuentes oficiales
+## 2. Fundación Piel Sana (AEDV)
 
-| Fuente | URL | Estado | Valoración |
+| Campo | Valor |
+|---|---|
+| URL | https://aedv.fundacionpielsana.es/ |
+| Estado | ✅ Accesible |
+| Qué publica | Campañas de divulgación y noticias de la fundación. Las becas y premios se publican a través de AEDV |
+
+**Aclaración:** los dominios `fundacionaedv.org/.es` que probé antes no existen. La fundación es **Fundación Piel Sana de la AEDV**, con web propia en el subdominio anterior.
+
+## 3. Otras fuentes oficiales internacionales
+
+| Fuente | URL | Estado | Qué hay para residentes |
 |---|---|---|---|
-| EADV (European Academy of Dermatology and Venereology) | https://www.eadv.org | ✅ Accesible. Sección de premios no localizada con URLs probadas | Pendiente: buscar manualmente la sección de awards/grants. Útil para concursos europeos |
-| AAD (American Academy of Dermatology) | https://www.aad.org | ✅ Accesible. Rutas probadas `/member/awards` dan 404 | Pendiente: localizar becas/premios para residentes. Baja prioridad para España |
-| BOE | https://www.boe.es | ✅ Accesible | Solo para convocatorias oficiales públicas. Poco probable que haya concursos de derma aquí |
+| EADV — becas y grants | https://eadv.org/funding/grants/ | ✅ Accesible | Grants para dermatólogos jóvenes y residentes que quieran asistir a congresos (p. ej. AAD, FSD, Scottish Dermatological Society). Declara "no currently open grants" en el momento de la revisión |
+| EADV — scholarships | https://eadv.org/funding/scholarships/ | ✅ Accesible | Becas EADV; el contenido de la página no se ha revisado en detalle |
+| AAD — awards, grants and scholarships | https://www.aad.org/member/career/awards | ✅ Accesible | Sección "Residents & medical students" con premios y becas. Muchas son para EE. UU.; revisar las que admitan europeos |
+| BOE | https://www.boe.es | ✅ Accesible | Solo convocatorias oficiales públicas. Poco probable que haya concursos de derma aquí |
 
-**Descartadas o no verificadas:**
-- `sederm.es`: no resuelve (DNS). `sederm.org` es una clínica de EE. UU., no la sociedad española. Hay que identificar la web correcta de la sociedad antes de usarla.
-- `fundacionaedv.org` / `fundacionaedv.es`: no resuelven. Confirmar si la fundación tiene web propia o si todo va por aedv.es.
+**Descartado:**
+- `sederm.es`/`sederm.org`: no es la sociedad española. `sederm.org` es una clínica de EE. UU. Error mío en la versión anterior: **la sociedad española de referencia es AEDV**, no SEDERM.
 
-## 3. Laboratorios farmacéuticos y dermocosméticos
+## 4. Laboratorios farmacéuticos y dermocosméticos
 
 **Hallazgo clave:** los premios de laboratorios a residentes en España aparecen casi siempre a través de AEDV, patrocinados por:
 
@@ -42,7 +53,7 @@ Revisión realizada con acceso directo a las webs (`curl`). Los años de las con
 |---|---|
 | Almirall | Premio Profesor Giménez Camarasa |
 | Johnson & Johnson | Premio Miguel Armijo; Premio Gómez Orbaneja (mejor póster) |
-| La Roche-Posay | Premios casos clínicos (incluye concurso de residentes) |
+| La Roche-Posay | Premios de casos clínicos (incluye concurso de residentes) |
 | Ceramol | Premio mejor trabajo sobre eczema de manos |
 | Viñas | Premio mejor póster de tricología |
 | Pierre Fabre | Beca IFID |
@@ -59,11 +70,12 @@ Revisión realizada con acceso directo a las webs (`curl`). Los años de las con
 | LEO Pharma, Galderma, La Roche-Posay, Pierre Fabre, Bioderma, Vichy, Pfizer, Viñas, Sesderma | home y rutas probadas | Sin sección de premios localizada en HTML estático |
 | Bayer, AbbVie, Sun Pharma, Uriage, Avene | — | Bloqueadas (Cloudflare) o sin respuesta |
 
-**Conclusión:** rastrear las webs de laboratorios uno a uno da poco rendimiento: muchas están renderizadas con JavaScript o no tienen sección de premios. Propuesta: usar AEDV como fuente principal y revisar las webs de laboratorios solo de forma manual o puntual (p. ej. boletines de prensa de Almirall, ISDIN, LEO, Galderma).
+**Conclusión:** rastrear las webs de laboratorios una a una da poco rendimiento. Propuesta: usar AEDV como fuente automática y revisar los laboratorios de forma puntual o manual.
 
-## 4. Pendiente / próximos pasos
+## 5. Estado del paso 2
 
-- [ ] Abrir los PDF de AEDV y extraer: plazo, dotación, requisitos, fecha de resolución.
-- [ ] Localizar la web correcta de la sociedad española de dermatología (SEDERM, nombre a confirmar) y de la fundación AEDV.
-- [ ] Buscar manualmente en EADV y AAD las convocatorias para residentes.
-- [ ] Decidir si se vigilan los laboratorios de forma automática o solo se mantienen como referencia.
+- ✅ Fuente principal identificada (AEDV) y su estructura verificada
+- ✅ Fundación identificada (Piel Sana, dentro de AEDV)
+- ✅ Fuentes internacionales revisadas (EADV, AAD)
+- ✅ Laboratorios revisados; la decisión es vigilarlos de forma puntual
+- ⬜ Pendiente para el paso 3: extraer plazos, dotación y requisitos de los PDF de AEDV
