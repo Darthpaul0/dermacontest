@@ -6,7 +6,7 @@
    - Becas y premios de la Fundación Piel Sana de la AEDV: se publican a través de AEDV.
    - Internacionales (secundarias): EADV (https://eadv.org/funding/grants/) y AAD (https://www.aad.org/member/career/awards). Muchas becas AAD son solo para EE. UU.
    - Laboratorios: revisión puntual o manual. Sus webs apenas publican convocatorias en HTML estático.
-3. ⬜ (Siguiente) Extraer de los PDF de AEDV: plazo, dotación, requisitos (residentes o no), fecha de resolución. Luego plasmar esas fuentes en una web simple. Solo queremos ofrecer la información clara y fácil de encontrar. Ponemos unos filtros con fecha, tipo, premio... Y así ayudamos a los dermas a concursar en cositas y ganar pasta. Hay que pensar en que la web sea lo más sencilla posible. También hay que ver cómo vamos a tener actualizada la información de los concursos. Entiendo que habrá que hacer un poco de web scraping, idealmente a diario. Quizás podamos usar github actions o algo así.
+3. 🔄 Extraer de los PDF de AEDV (datos extraídos ✅ en `data/convocatorias-2026.json`; web ⬜ pendiente): plazo, dotación, requisitos (residentes o no), fecha de resolución. Luego plasmar esas fuentes en una web simple. Solo queremos ofrecer la información clara y fácil de encontrar. Ponemos unos filtros con fecha, tipo, premio... Y así ayudamos a los dermas a concursar en cositas y ganar pasta. Hay que pensar en que la web sea lo más sencilla posible. También hay que ver cómo vamos a tener actualizada la información de los concursos. Entiendo que habrá que hacer un poco de web scraping, idealmente a diario. Quizás podamos usar github actions o algo así.
 4. Sacar primera versión de web.
 
 ---
@@ -14,10 +14,11 @@
 ## Estado actual (para retomar en la próxima sesión)
 
 - Pasos 1 y 2 completados. Fuentes en `FUENTES.md`.
-- Siguiente: paso 3. Abrir los PDF de convocatorias de AEDV (https://aedv.es/becas/) y extraer plazo, dotación, requisitos y fecha de resolución de cada una.
+- Paso 3, parte 1 completada: 16 convocatorias 2026 de AEDV extraídas de sus PDF a `data/convocatorias-2026.json` (plazo, dotación, requisitos, fecha de resolución, URL del PDF). Todas figuran como cerradas a fecha 13-nov-2026 (reloj del sistema).
+- Siguiente: paso 3, parte 2 (web). Pendiente de decidir: cómo mantener los datos al día (propuesta: GitHub Action diaria que avise cuando aparezcan PDF nuevos en aedv.es/becas/) y la forma de la web (estática en GitHub Pages).
 - Decisiones tomadas:
   - AEDV es la fuente principal. Los laboratorios se revisan de forma puntual, no se rastrean uno a uno.
   - La sociedad de referencia es AEDV. SEDERM no es válida (una versión anterior de `FUENTES.md` lo citó por error).
   - Fuentes internacionales (EADV, AAD) como secundarias.
 - Pendiente de decidir: si el scraping se hace sobre los PDF o sobre las páginas HTML de AEDV, y la frecuencia (diaria vía GitHub Actions u otra).
-- Cambios aún sin commit en git (`PLAN.md`, `FUENTES.md`).
+
