@@ -1,0 +1,195 @@
+import { estadoConvocatoria, filtrarYOrdenar } from './filters.js';
+
+const URL_DATOS = '../data/convocatorias-2026.json';
+
+const GRUPOS_FILTRO = [
+  {
+    clave: 'tipo',
+    etiqueta: 'Tipo',
+    opciones: [['todos', 'Todos'], ['premio', 'Premio'], ['beca', 'Beca'], ['ayuda', 'Ayuda'], ['concurso', 'Concurso']],
+  },
+  {
+    clave: 'residentes',
+    etiqueta: 'Residentes',
+    opciones: [['todos', 'Todos'], ['si', 'Para residentes']],
+  },
+  {
+    clave: 'estado',
+    etiqueta: 'Estado',
+    opciones: [['todas', 'Todas'], ['abiertas', 'Solo abiertas']],
+  },
+];
+
+const TEXTO_TIPO = { premio: 'Premio', beca: 'Beca', ayuda: 'Ayuda', concurso: 'Concurso' };
+const TEXTO_ESTADO = { abierta: 'Abierta', cerrada: 'Cerrada', sin_plazo: 'Sin plazo', proxima: 'Próxima' };
+
+const filtros = { tipo: 'todos', residentes: 'todos', estado: 'todas' };
+let convocatorias = [];
+
+const elFiltros = document.getElementById('filtros');
+const elResultados = document.getElementById('resultados');
+const elContador = document.getElementById('contador');
+
+function el(tag, texto, clase) {
+  const e = document.createElement(tag);
+  if (texto != null) e.textContent = texto;
+  if (clase) e.className = clase;
+  return e;
+}
+
+function fila(etiqueta, valor) {
+  const div = el('div', null, 'fila');
+  div.append(el('dt', etiqueta), el('dd', valor));
+  return div;
+}
+
+function hoyLocal() {
+  const d = new Date();
+  const mes = String(d.getMonth() + 1).padStart(2, '0');
+  const dia = String(d.getDate()).padStart(2, '0');
+  return `${d.getFullYear()}-${mes}-${dia}`;
+}
+
+// 'YYYY-MM-DD' -> 'DD/MM/AAAA' sin pasar por Date (evita desfases de zona horaria).
+function fmtFecha(iso) {
+  const [anio, mes, dia] = iso.split('-');
+  return `${dia}/${mes}/${anio}`;
+}
+
+function textoPlazo(c, estado) {
+  if (c.plazo_fin == null) return 'Sin plazo indicado';
+  const hasta = `Hasta el ${fmtFecha(c.plazo_fin)}`;
+  return estado === 'proxima' ? `Desde el ${fmtFecha(c.plazo_inicio)}. ${hasta}` : hasta;
+}
+
+function textoResidentes(valor) {
+  if (valor === true) return { texto: 'Para residentes', data: 'si' };
+  if (valor === false) return { texto: 'No es para residentes', data: 'no' };
+  return { texto: 'Requisito no indicado', data: 'null' };
+}
+
+function esUrlWeb(url) {
+  return typeof url === 'string' && /^https?:\/\//.test(url);
+}
+
+function crearTarjeta(c, hoy) {
+  const estado = estadoConvocatoria(c, hoy);
+  const article = el('article', null, 'tarjeta');
+
+  const badges = el('div', null, 'badges');
+  const badgeTipo = el('span', TEXTO_TIPO[c.tipo] ?? c.tipo, 'badge');
+  badgeTipo.dataset.tipo = c.tipo;
+  const badgeEstado = el('span', TEXTO_ESTADO[estado], 'badge');
+  badgeEstado.dataset.estado = estado;
+  badges.append(badgeTipo, badgeEstado);
+
+  const meta = el('dl', null, 'meta');
+  if (c.organizador != null) meta.append(fila('Organiza', c.organizador));
+  if (c.patrocinador != null) meta.append(fila('Patrocina', c.patrocinador));
+  if (c.dotacion != null) {
+    const dotacion = fila('Dotación', c.dotacion);
+    dotacion.querySelector('dd').classList.add('dotacion');
+    meta.append(dotacion);
+  }
+  meta.append(fila('Plazo', textoPlazo(c, estado)));
+  if (c.fecha_resolucion != null) meta.append(fila('Resolución', fmtFecha(c.fecha_resolucion)));
+
+  const residentes = textoResidentes(c.para_residentes);
+  const pill = el('span', residentes.texto, 'pill');
+  pill.dataset.residentes = residentes.data;
+  const filaResidentes = el('div', null, 'fila');
+  filaResidentes.append(el('dt', 'Residentes'), el('dd'));
+  filaResidentes.querySelector('dd').append(pill);
+  meta.append(filaResidentes);
+
+  if (c.requisitos != null) meta.append(fila('Requisitos', c.requisitos));
+
+  const acciones = el('div', null, 'acciones');
+  if (esUrlWeb(c.url_bases)) {
+    acciones.append(enlaceBoton('Ver bases (PDF)', c.url_bases, false));
+  }
+  if (esUrlWeb(c.url_inscripcion)) {
+    acciones.append(enlaceBoton('Inscripción', c.url_inscripcion, true));
+  }
+
+  article.append(badges, el('h2', c.nombre, 'tarjeta-titulo'), meta);
+  if (acciones.childElementCount > 0) article.append(acciones);
+  return article;
+}
+
+function enlaceBoton(texto, href, secundario) {
+  const a = el('a', texto, secundario ? 'boton secundario' : 'boton');
+  a.href = href;
+  a.target = '_blank';
+  a.rel = 'noopener';
+  return a;
+}
+
+function renderResultados() {
+  const hoy = hoyLocal();
+  const lista = filtrarYOrdenar(convocatorias, filtros, hoy);
+
+  elContador.textContent = `Mostrando ${lista.length} de ${convocatorias.length} convocatorias`;
+
+  if (lista.length === 0) {
+    elResultados.replaceChildren(el('p', 'No hay convocatorias que coincidan con estos filtros.', 'vacio'));
+    return;
+  }
+  elResultados.replaceChildren(...lista.map(c => crearTarjeta(c, hoy)));
+}
+
+function crearGrupoFiltro({ clave, etiqueta, opciones }) {
+  const idEtiqueta = `filtro-${clave}`;
+  const grupo = el('div', null, 'grupo-filtro');
+  grupo.setAttribute('role', 'group');
+  grupo.setAttribute('aria-labelledby', idEtiqueta);
+
+  const titulo = el('span', etiqueta, 'etiqueta-filtro');
+  titulo.id = idEtiqueta;
+
+  const chips = el('div', null, 'chips');
+  for (const [valor, texto] of opciones) {
+    const chip = el('button', texto, 'chip');
+    chip.type = 'button';
+    chip.setAttribute('aria-pressed', String(filtros[clave] === valor));
+    chip.addEventListener('click', () => {
+      filtros[clave] = valor;
+      for (const otro of chips.children) {
+        otro.setAttribute('aria-pressed', String(otro === chip));
+      }
+      renderResultados();
+    });
+    chips.append(chip);
+  }
+
+  grupo.append(titulo, chips);
+  return grupo;
+}
+
+function construirFiltros() {
+  elFiltros.replaceChildren(...GRUPOS_FILTRO.map(crearGrupoFiltro));
+}
+
+async function cargarConvocatorias() {
+  const respuesta = await fetch(URL_DATOS);
+  if (!respuesta.ok) throw new Error(`HTTP ${respuesta.status}`);
+  const datos = await respuesta.json();
+  if (!Array.isArray(datos.convocatorias)) throw new Error('Formato de datos inesperado');
+  return datos.convocatorias;
+}
+
+async function init() {
+  construirFiltros();
+  try {
+    convocatorias = await cargarConvocatorias();
+    renderResultados();
+  } catch (err) {
+    console.error(err);
+    elContador.textContent = '';
+    elResultados.replaceChildren(
+      el('p', 'No se pudieron cargar las convocatorias. Recarga la página o inténtalo más tarde.', 'error'),
+    );
+  }
+}
+
+init();

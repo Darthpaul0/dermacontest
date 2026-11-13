@@ -1,0 +1,8 @@
+{
+  "name": "dermacontest",
+  "private": true,
+  "description": "Calendario de concursos y becas para residentes de dermatología",
+  "scripts": {
+    "test": "node --test \"web/test/**/*.test.js\""
+  }
+}

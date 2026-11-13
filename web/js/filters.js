@@ -1,0 +1,53 @@
+// Lógica pura de filtrado y ordenación de convocatorias. Sin DOM.
+
+/**
+ * Estado de una convocatoria respecto a una fecha.
+ * @param {{plazo_inicio: string|null, plazo_fin: string|null}} c
+ * @param {string} hoy 'YYYY-MM-DD'
+ * @returns {'proxima'|'abierta'|'cerrada'|'sin_plazo'}
+ */
+export function estadoConvocatoria(c, hoy) {
+  if (c.plazo_fin == null) return 'sin_plazo';
+  if (c.plazo_inicio != null && hoy < c.plazo_inicio) return 'proxima';
+  if (hoy > c.plazo_fin) return 'cerrada';
+  return 'abierta';
+}
+
+function esAbiertaOProxima(c, hoy) {
+  const estado = estadoConvocatoria(c, hoy);
+  return estado === 'abierta' || estado === 'proxima';
+}
+
+function compararConvocatorias(a, b, hoy) {
+  const grupoA = esAbiertaOProxima(a, hoy) ? 0 : 1;
+  const grupoB = esAbiertaOProxima(b, hoy) ? 0 : 1;
+  if (grupoA !== grupoB) return grupoA - grupoB;
+
+  const sinFinA = a.plazo_fin == null;
+  const sinFinB = b.plazo_fin == null;
+  if (sinFinA !== sinFinB) return sinFinA ? 1 : -1;
+  if (!sinFinA && a.plazo_fin !== b.plazo_fin) return a.plazo_fin < b.plazo_fin ? -1 : 1;
+
+  return a.nombre.localeCompare(b.nombre, 'es');
+}
+
+/**
+ * Filtra y ordena convocatorias. No muta la entrada.
+ * @param {object[]} convocatorias
+ * @param {{tipo?: string, residentes?: string, estado?: string}} opciones
+ *   tipo: 'todos'|'premio'|'beca'|'ayuda'|'concurso'
+ *   residentes: 'todos'|'si' (solo para_residentes === true)
+ *   estado: 'todas'|'abiertas' (solo estado 'abierta')
+ * @param {string} hoy 'YYYY-MM-DD'
+ * @returns {object[]} array nuevo
+ */
+export function filtrarYOrdenar(convocatorias, opciones = {}, hoy) {
+  const { tipo = 'todos', residentes = 'todos', estado = 'todas' } = opciones;
+
+  return convocatorias
+    .filter(c =>
+      (tipo === 'todos' || c.tipo === tipo) &&
+      (residentes === 'todos' || c.para_residentes === true) &&
+      (estado === 'todas' || estadoConvocatoria(c, hoy) === 'abierta'))
+    .sort((a, b) => compararConvocatorias(a, b, hoy));
+}

@@ -15,7 +15,8 @@
 
 - Pasos 1 y 2 completados. Fuentes en `FUENTES.md`.
 - Paso 3, parte 1 completada: 16 convocatorias 2026 de AEDV extraídas de sus PDF a `data/convocatorias-2026.json` (plazo, dotación, requisitos, fecha de resolución, URL del PDF). Todas figuran como cerradas a fecha 13-nov-2026 (reloj del sistema).
-- Siguiente: paso 3, parte 2 (web). Pendiente de decidir: cómo mantener los datos al día (propuesta: GitHub Action diaria que avise cuando aparezcan PDF nuevos en aedv.es/becas/) y la forma de la web (estática en GitHub Pages).
+- Paso 3, parte 2 (web) implementada en `web/` (estática, sin dependencias; tests con `npm test`). Sin revisar aún en navegador ni móvil y sin commit al escribir esto.
+- Próxima sesión: revisión de la web primero. Pendientes: publicación en GitHub Pages (requiere crear repositorio remoto) y decisión sobre la automatización diaria (propuesta: GitHub Action que avise de PDF nuevos en aedv.es/becas/).
 - Decisiones tomadas:
   - AEDV es la fuente principal. Los laboratorios se revisan de forma puntual, no se rastrean uno a uno.
   - La sociedad de referencia es AEDV. SEDERM no es válida (una versión anterior de `FUENTES.md` lo citó por error).
