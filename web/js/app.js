@@ -1,6 +1,13 @@
-import { estadoConvocatoria, filtrarYOrdenar, seleccionarAnioPorDefecto } from './filters.js';
+import {
+  estadoConvocatoria,
+  filtrarGanadores,
+  filtrarYOrdenar,
+  rankingHospitales,
+  seleccionarAnioPorDefecto,
+} from './filters.js';
 
 const URL_ANIOS = '../data/anios.json';
+const URL_GANADORES = '../data/ganadores.json';
 const urlDatosAnio = anio => `../data/convocatorias-${anio}.json`;
 
 const GRUPOS_FILTRO = [
@@ -40,11 +47,17 @@ let aniosDisponibles = [];
 const cachePorAnio = new Map();
 let convocatorias = [];
 
+let vistaActiva = 'convocatorias';
+let datosGanadores = null;
+let filtroAnioGanadores = 'todos';
+
 const elFiltros = document.getElementById('filtros');
 const elBotonFiltros = document.getElementById('boton-filtros');
 const elTextoBotonFiltros = document.getElementById('texto-boton-filtros');
 const elResultados = document.getElementById('resultados');
 const elContador = document.getElementById('contador');
+const elTabConvocatorias = document.getElementById('tab-convocatorias');
+const elTabHall = document.getElementById('tab-hall-of-fame');
 
 function el(tag, texto, clase) {
   const e = document.createElement(tag);
@@ -151,6 +164,10 @@ function enlaceBoton(texto, href, secundario) {
 }
 
 function actualizarBotonFiltros() {
+  if (vistaActiva === 'hall-of-fame') {
+    elTextoBotonFiltros.textContent = filtroAnioGanadores !== 'todos' ? 'Filtros (1)' : 'Filtros';
+    return;
+  }
   const activos =
     (filtros.anio !== anioPorDefecto ? 1 : 0) +
     (filtros.tipo !== 'todos' ? 1 : 0) +
@@ -214,10 +231,148 @@ function construirFiltros() {
     opciones: aniosDisponibles.map(a => [a, String(a)]),
   };
   elFiltros.replaceChildren(...[grupoAnio, ...GRUPOS_FILTRO].map(crearGrupoFiltro));
-  elBotonFiltros.addEventListener('click', () => {
-    const abierto = elFiltros.classList.toggle('abierto');
-    elBotonFiltros.setAttribute('aria-expanded', String(abierto));
-  });
+}
+
+function construirFiltrosGanadores() {
+  const anios = [...new Set(datosGanadores.ganadores.map(g => g.anio))].sort((a, b) => b - a);
+  const grupo = el('div', null, 'grupo-filtro');
+  grupo.setAttribute('role', 'group');
+  grupo.setAttribute('aria-labelledby', 'filtro-anio-ganadores');
+
+  const titulo = el('span', 'Año', 'etiqueta-filtro');
+  titulo.id = 'filtro-anio-ganadores';
+
+  const chips = el('div', null, 'chips');
+  for (const [valor, texto] of [['todos', 'Todos'], ...anios.map(a => [a, String(a)])]) {
+    const chip = el('button', texto, 'chip');
+    chip.type = 'button';
+    chip.setAttribute('aria-pressed', String(filtroAnioGanadores === valor));
+    chip.addEventListener('click', () => {
+      if (filtroAnioGanadores === valor) return;
+      filtroAnioGanadores = valor;
+      for (const otro of chips.children) {
+        otro.setAttribute('aria-pressed', String(otro === chip));
+      }
+      renderHallOfFame();
+    });
+    chips.append(chip);
+  }
+
+  grupo.append(titulo, chips);
+  elFiltros.replaceChildren(grupo);
+}
+
+function crearRankingHospitales(ganadores) {
+  const ranking = rankingHospitales(ganadores);
+  const card = el('section', null, 'ranking-card');
+  card.append(el('h2', 'Ranking por hospital', 'ranking-titulo'));
+
+  if (ranking.length === 0) {
+    card.append(el('p', 'No hay hospitales registrados para este filtro.', 'valor-vacio'));
+    return card;
+  }
+
+  const max = ranking[0].premios;
+  const ul = el('ul', null, 'ranking-lista');
+  for (const item of ranking) {
+    const li = el('li', null, 'ranking-fila');
+    const cab = el('div', null, 'ranking-cabecera');
+    cab.append(
+      el('span', item.hospital),
+      el('span', `${item.premios} ${item.premios === 1 ? 'premio' : 'premios'}`, 'ranking-cuenta'),
+    );
+    const fondo = el('div', null, 'ranking-barra-fondo');
+    const barra = el('div', null, 'ranking-barra');
+    barra.style.width = `${Math.round((item.premios / max) * 100)}%`;
+    fondo.append(barra);
+    li.append(cab, fondo);
+    ul.append(li);
+  }
+  card.append(ul);
+  return card;
+}
+
+function crearTarjetaGanador(g) {
+  const article = el('article', null, 'tarjeta');
+
+  const badges = el('div', null, 'badges');
+  const badgeAnio = el('span', String(g.anio), 'badge');
+  badgeAnio.dataset.estado = 'proxima';
+  const badgePremio = el('span', g.premio, 'badge');
+  badgePremio.dataset.tipo = 'premio';
+  badges.append(badgeAnio, badgePremio);
+
+  const meta = el('dl', null, 'meta');
+  meta.append(fila('Evento', g.evento));
+  meta.append(fila('Hospital', g.hospital ?? 'No indicado', g.hospital == null));
+  const trabajo = fila('Trabajo', g.trabajo ?? 'No indicado', g.trabajo == null);
+  trabajo.classList.add('fila-ancha');
+  meta.append(trabajo);
+
+  article.append(badges, el('h2', g.ganador, 'tarjeta-titulo'), meta);
+
+  if (esUrlWeb(g.fuente_url)) {
+    const acciones = el('div', null, 'acciones');
+    acciones.append(enlaceBoton('Ver fuente oficial', g.fuente_url, true));
+    article.append(acciones);
+  }
+  return article;
+}
+
+function renderHallOfFame() {
+  const lista = filtrarGanadores(datosGanadores.ganadores, { anio: filtroAnioGanadores });
+  actualizarBotonFiltros();
+  elContador.textContent = `Mostrando ${lista.length} de ${datosGanadores.ganadores.length} premios registrados`;
+
+  const elementos = [crearRankingHospitales(lista)];
+  if (datosGanadores.nota) {
+    elementos.push(el('p', datosGanadores.nota, 'nota-gdpr'));
+  }
+  if (lista.length === 0) {
+    elementos.push(el('p', 'No hay ganadores registrados para este año.', 'vacio'));
+  } else {
+    elementos.push(...lista.map(crearTarjetaGanador));
+  }
+  elResultados.replaceChildren(...elementos);
+}
+
+async function cargarGanadores() {
+  if (datosGanadores) return datosGanadores;
+  const respuesta = await fetch(URL_GANADORES);
+  if (!respuesta.ok) throw new Error(`HTTP ${respuesta.status}`);
+  const datos = await respuesta.json();
+  if (!Array.isArray(datos.ganadores)) throw new Error('Formato de ganadores inesperado');
+  datosGanadores = datos;
+  return datosGanadores;
+}
+
+async function activarVista(vista) {
+  vistaActiva = vista;
+  const esHall = vista === 'hall-of-fame';
+  elTabConvocatorias.setAttribute('aria-selected', String(!esHall));
+  elTabHall.setAttribute('aria-selected', String(esHall));
+  if (location.hash !== `#${vista}`) {
+    history.replaceState(null, '', `#${vista}`);
+  }
+
+  if (!esHall) {
+    construirFiltros();
+    renderResultados();
+    return;
+  }
+
+  elContador.textContent = '';
+  elResultados.replaceChildren(el('p', 'Cargando Hall of Fame…', 'aviso'));
+  try {
+    await cargarGanadores();
+    construirFiltrosGanadores();
+    renderHallOfFame();
+  } catch (err) {
+    console.error(err);
+    elResultados.replaceChildren(
+      el('p', 'No se pudo cargar el Hall of Fame. Recarga la página o inténtalo más tarde.', 'error'),
+    );
+  }
 }
 
 async function cargarAnios() {
@@ -255,12 +410,24 @@ async function cargarYRenderizarAnio(anio) {
 }
 
 async function init() {
+  elBotonFiltros.addEventListener('click', () => {
+    const abierto = elFiltros.classList.toggle('abierto');
+    elBotonFiltros.setAttribute('aria-expanded', String(abierto));
+  });
+  elTabConvocatorias.addEventListener('click', () => activarVista('convocatorias'));
+  elTabHall.addEventListener('click', () => activarVista('hall-of-fame'));
+
   try {
     aniosDisponibles = await cargarAnios();
     anioPorDefecto = seleccionarAnioPorDefecto(aniosDisponibles, new Date().getFullYear());
     filtros.anio = anioPorDefecto;
-    construirFiltros();
-    await cargarYRenderizarAnio(filtros.anio);
+
+    if (location.hash === '#hall-of-fame') {
+      await activarVista('hall-of-fame');
+    } else {
+      construirFiltros();
+      await cargarYRenderizarAnio(filtros.anio);
+    }
   } catch (err) {
     console.error(err);
     elContador.textContent = '';

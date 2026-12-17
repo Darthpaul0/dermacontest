@@ -3,7 +3,13 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import path from 'node:path';
-import { estadoConvocatoria, filtrarYOrdenar, seleccionarAnioPorDefecto } from '../js/filters.js';
+import {
+  estadoConvocatoria,
+  filtrarGanadores,
+  filtrarYOrdenar,
+  rankingHospitales,
+  seleccionarAnioPorDefecto,
+} from '../js/filters.js';
 
 const HOY = '2026-05-01';
 
@@ -20,6 +26,7 @@ function conv(overrides = {}) {
 }
 
 const DATA_PATH = path.join(path.dirname(fileURLToPath(import.meta.url)), '..', '..', 'data', 'convocatorias-2026.json');
+const GANADORES_PATH = path.join(path.dirname(fileURLToPath(import.meta.url)), '..', '..', 'data', 'ganadores.json');
 
 test('estadoConvocatoria: sin_plazo cuando plazo_fin es null', () => {
   assert.equal(estadoConvocatoria(conv({ plazo_fin: null }), HOY), 'sin_plazo');
@@ -182,4 +189,35 @@ test('filtrarYOrdenar sobre el JSON real: 16 convocatorias y todas las combinaci
     }
   }
   assert.equal(filtrarYOrdenar(lista, { tipo: 'todos', residentes: 'todos', estado: 'todas' }, hoyReal).length, 16);
+});
+
+test('filtrarGanadores: filtra por año y ordena descendente por año', () => {
+  const lista = [
+    { anio: 2025, evento: 'GEDOC', premio: 'Premio B', hospital: 'H1' },
+    { anio: 2026, evento: 'Residentes', premio: 'Premio A', hospital: 'H2' },
+    { anio: 2026, evento: 'GEDOC', premio: 'Premio C', hospital: 'H1' },
+  ];
+  assert.deepEqual(filtrarGanadores(lista, { anio: 2025 }).map(g => g.evento), ['GEDOC']);
+  assert.deepEqual(filtrarGanadores(lista, { anio: 'todos' }).map(g => g.anio), [2026, 2026, 2025]);
+});
+
+test('rankingHospitales: cuenta premios por hospital, ignora null y ordena descendente', () => {
+  const lista = [
+    { hospital: 'Hospital B' },
+    { hospital: 'Hospital A' },
+    { hospital: 'Hospital B' },
+    { hospital: null },
+  ];
+  assert.deepEqual(rankingHospitales(lista), [
+    { hospital: 'Hospital B', premios: 2 },
+    { hospital: 'Hospital A', premios: 1 },
+  ]);
+});
+
+test('ganadores.json real: carga correctamente y genera ranking válido', () => {
+  const datos = JSON.parse(readFileSync(GANADORES_PATH, 'utf8'));
+  assert.ok(Array.isArray(datos.ganadores) && datos.ganadores.length > 0);
+  const ranking = rankingHospitales(datos.ganadores);
+  assert.ok(ranking.length > 0);
+  assert.ok(ranking[0].premios >= ranking[ranking.length - 1].premios);
 });

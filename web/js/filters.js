@@ -76,3 +76,35 @@ export function filtrarYOrdenar(convocatorias, opciones = {}, hoy) {
       cumpleDotacion(c, dotacion))
     .sort((a, b) => compararConvocatorias(a, b, hoy));
 }
+
+/**
+ * Filtra ganadores por año y ordena por año descendente, evento y premio.
+ * @param {object[]} ganadores
+ * @param {{anio?: number|string}} opciones
+ * @returns {object[]}
+ */
+export function filtrarGanadores(ganadores, opciones = {}) {
+  const { anio = 'todos' } = opciones;
+  return ganadores
+    .filter(g => anio === 'todos' || g.anio === anio)
+    .sort((a, b) =>
+      b.anio - a.anio ||
+      a.evento.localeCompare(b.evento, 'es') ||
+      a.premio.localeCompare(b.premio, 'es'));
+}
+
+/**
+ * Agrupa premios por hospital, ordenado por número de premios descendente.
+ * @param {object[]} ganadores
+ * @returns {{hospital: string, premios: number}[]}
+ */
+export function rankingHospitales(ganadores) {
+  const conteo = new Map();
+  for (const g of ganadores) {
+    if (!g.hospital) continue;
+    conteo.set(g.hospital, (conteo.get(g.hospital) ?? 0) + 1);
+  }
+  return [...conteo.entries()]
+    .map(([hospital, premios]) => ({ hospital, premios }))
+    .sort((a, b) => b.premios - a.premios || a.hospital.localeCompare(b.hospital, 'es'));
+}
