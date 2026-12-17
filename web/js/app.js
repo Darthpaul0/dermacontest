@@ -104,7 +104,11 @@ function crearTarjeta(c, hoy) {
   filaResidentes.querySelector('dd').append(pill);
   meta.append(filaResidentes);
 
-  if (c.requisitos != null) meta.append(fila('Requisitos', c.requisitos));
+  if (c.requisitos != null) {
+    const req = fila('Requisitos', c.requisitos);
+    req.classList.add('fila-ancha');
+    meta.append(req);
+  }
 
   const acciones = el('div', null, 'acciones');
   if (esUrlWeb(c.url_bases)) {
