@@ -14,12 +14,22 @@
 ## Estado actual (para retomar en la próxima sesión)
 
 - Pasos 1 y 2 completados. Fuentes en `FUENTES.md`.
-- Paso 3, parte 1 completada: 16 convocatorias 2026 de AEDV extraídas de sus PDF a `data/convocatorias-2026.json` (plazo, dotación, requisitos, fecha de resolución, URL del PDF). Todas figuran como cerradas a fecha 13-nov-2026 (reloj del sistema).
-- Paso 3, parte 2 (web) implementada en `web/` (estática, sin dependencias; tests con `npm test`). Sin revisar aún en navegador ni móvil y sin commit al escribir esto.
-- Próxima sesión: revisión de la web primero. Pendientes: publicación en GitHub Pages (requiere crear repositorio remoto) y decisión sobre la automatización diaria (propuesta: GitHub Action que avise de PDF nuevos en aedv.es/becas/).
+- Paso 3, parte 1 completada: 16 convocatorias 2026 de AEDV extraídas de sus PDF a `data/convocatorias-2026.json` (plazo, dotación, requisitos, fecha de resolución, URL del PDF).
+- Paso 3, parte 2 (web) completada y revisada en escritorio y móvil en `web/` (estática, sin dependencias; filtros en barra lateral en escritorio y menú hamburguesa en móvil; filtro de residentes con `Todos`/`Sí`/`No`; tests con `npm test`: 13/13 OK).
+- Próximo paso: publicación en GitHub Pages (`dermacontest.com`, requiere crear repositorio remoto) y configuración de la automatización diaria vía GitHub Actions (propuesta: detectar PDF nuevos en `aedv.es/becas/`).
 - Decisiones tomadas:
   - AEDV es la fuente principal. Los laboratorios se revisan de forma puntual, no se rastrean uno a uno.
   - La sociedad de referencia es AEDV. SEDERM no es válida (una versión anterior de `FUENTES.md` lo citó por error).
   - Fuentes internacionales (EADV, AAD) como secundarias.
+  - Alertas de nuevas convocatorias vía canal público de **Telegram** (evita almacenar datos personales de suscriptores).
 - Pendiente de decidir: si el scraping se hace sobre los PDF o sobre las páginas HTML de AEDV, y la frecuencia (diaria vía GitHub Actions u otra).
+
+---
+
+## Mejoras futuras (Backlog)
+
+1. **Histórico por años**: añadir un filtro de año (con el año actual por defecto) para consultar convocatorias de ediciones anteriores.
+2. **Ganadores y Hall of Fame**: recopilar los ganadores públicos de cada convocatoria (si AEDV los publica) para mostrar un ranking o cuadro de honor. *Nota RGPD*: limitar a información publicada oficialmente, enlazar a la fuente de AEDV e incluir un contacto para solicitar retirada si alguien lo pide.
+3. **Rediseño visual ligero**: pulir la estética manteniendo la sencillez y velocidad actuales (sin frameworks).
+4. **Alertas por canal de Telegram + nota legal mínima**: conectar la automatización diaria con un canal público de Telegram para avisar al instante cuando salga una nueva convocatoria, y añadir una breve nota de privacidad/aviso legal en el pie de página (sin cookies ni analítica).
 
