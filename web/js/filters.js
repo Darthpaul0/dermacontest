@@ -1,6 +1,18 @@
 // Lógica pura de filtrado y ordenación de convocatorias. Sin DOM.
 
 /**
+ * Elige el año por defecto: el año actual si existe en la lista, si no el más reciente.
+ * @param {number[]} anios
+ * @param {number} anioActual
+ * @returns {number|null}
+ */
+export function seleccionarAnioPorDefecto(anios, anioActual) {
+  if (!Array.isArray(anios) || anios.length === 0) return null;
+  if (anios.includes(anioActual)) return anioActual;
+  return Math.max(...anios);
+}
+
+/**
  * Estado de una convocatoria respecto a una fecha.
  * @param {{plazo_inicio: string|null, plazo_fin: string|null}} c
  * @param {string} hoy 'YYYY-MM-DD'

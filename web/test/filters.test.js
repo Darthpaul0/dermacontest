@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import path from 'node:path';
-import { estadoConvocatoria, filtrarYOrdenar } from '../js/filters.js';
+import { estadoConvocatoria, filtrarYOrdenar, seleccionarAnioPorDefecto } from '../js/filters.js';
 
 const HOY = '2026-05-01';
 
@@ -135,6 +135,13 @@ test('filtrarYOrdenar: no muta la entrada ni los objetos, devuelve array nuevo',
   assert.notEqual(r, lista);
   assert.deepEqual(lista, copiaOriginal);
   assert.deepEqual(lista.map(c => c.id), ordenOriginal);
+});
+
+test('seleccionarAnioPorDefecto: usa el año actual si existe, si no el más reciente', () => {
+  assert.equal(seleccionarAnioPorDefecto([2025, 2026], 2026), 2026);
+  assert.equal(seleccionarAnioPorDefecto([2025, 2026], 2025), 2025);
+  assert.equal(seleccionarAnioPorDefecto([2025, 2026], 2027), 2026);
+  assert.equal(seleccionarAnioPorDefecto([], 2026), null);
 });
 
 test('filtrarYOrdenar sobre el JSON real: 16 convocatorias y todas las combinaciones devuelven arrays', () => {

@@ -1,6 +1,7 @@
-import { estadoConvocatoria, filtrarYOrdenar } from './filters.js';
+import { estadoConvocatoria, filtrarYOrdenar, seleccionarAnioPorDefecto } from './filters.js';
 
-const URL_DATOS = '../data/convocatorias-2026.json';
+const URL_ANIOS = '../data/anios.json';
+const urlDatosAnio = anio => `../data/convocatorias-${anio}.json`;
 
 const GRUPOS_FILTRO = [
   {
@@ -23,7 +24,10 @@ const GRUPOS_FILTRO = [
 const TEXTO_TIPO = { premio: 'Premio', beca: 'Beca', ayuda: 'Ayuda', concurso: 'Concurso' };
 const TEXTO_ESTADO = { abierta: 'Abierta', cerrada: 'Cerrada', sin_plazo: 'Sin plazo', proxima: 'Próxima' };
 
-const filtros = { tipo: 'todos', residentes: 'todos', estado: 'todas' };
+const filtros = { anio: null, tipo: 'todos', residentes: 'todos', estado: 'todas' };
+let anioPorDefecto = null;
+let aniosDisponibles = [];
+const cachePorAnio = new Map();
 let convocatorias = [];
 
 const elFiltros = document.getElementById('filtros');
@@ -133,6 +137,7 @@ function enlaceBoton(texto, href, secundario) {
 
 function actualizarBotonFiltros() {
   const activos =
+    (filtros.anio !== anioPorDefecto ? 1 : 0) +
     (filtros.tipo !== 'todos' ? 1 : 0) +
     (filtros.residentes !== 'todos' ? 1 : 0) +
     (filtros.estado !== 'todas' ? 1 : 0);
@@ -167,12 +172,17 @@ function crearGrupoFiltro({ clave, etiqueta, opciones }) {
     const chip = el('button', texto, 'chip');
     chip.type = 'button';
     chip.setAttribute('aria-pressed', String(filtros[clave] === valor));
-    chip.addEventListener('click', () => {
+    chip.addEventListener('click', async () => {
+      if (filtros[clave] === valor) return;
       filtros[clave] = valor;
       for (const otro of chips.children) {
         otro.setAttribute('aria-pressed', String(otro === chip));
       }
-      renderResultados();
+      if (clave === 'anio') {
+        await cargarYRenderizarAnio(valor);
+      } else {
+        renderResultados();
+      }
     });
     chips.append(chip);
   }
@@ -182,26 +192,59 @@ function crearGrupoFiltro({ clave, etiqueta, opciones }) {
 }
 
 function construirFiltros() {
-  elFiltros.replaceChildren(...GRUPOS_FILTRO.map(crearGrupoFiltro));
+  const grupoAnio = {
+    clave: 'anio',
+    etiqueta: 'Año',
+    opciones: aniosDisponibles.map(a => [a, String(a)]),
+  };
+  elFiltros.replaceChildren(...[grupoAnio, ...GRUPOS_FILTRO].map(crearGrupoFiltro));
   elBotonFiltros.addEventListener('click', () => {
     const abierto = elFiltros.classList.toggle('abierto');
     elBotonFiltros.setAttribute('aria-expanded', String(abierto));
   });
 }
 
-async function cargarConvocatorias() {
-  const respuesta = await fetch(URL_DATOS);
+async function cargarAnios() {
+  const respuesta = await fetch(URL_ANIOS);
+  if (!respuesta.ok) throw new Error(`HTTP ${respuesta.status}`);
+  const datos = await respuesta.json();
+  if (!Array.isArray(datos.anios) || datos.anios.length === 0) {
+    throw new Error('Formato de años inesperado');
+  }
+  return [...datos.anios].sort((a, b) => b - a);
+}
+
+async function cargarConvocatorias(anio) {
+  if (cachePorAnio.has(anio)) return cachePorAnio.get(anio);
+  const respuesta = await fetch(urlDatosAnio(anio));
   if (!respuesta.ok) throw new Error(`HTTP ${respuesta.status}`);
   const datos = await respuesta.json();
   if (!Array.isArray(datos.convocatorias)) throw new Error('Formato de datos inesperado');
+  cachePorAnio.set(anio, datos.convocatorias);
   return datos.convocatorias;
 }
 
-async function init() {
-  construirFiltros();
+async function cargarYRenderizarAnio(anio) {
+  elContador.textContent = '';
+  elResultados.replaceChildren(el('p', `Cargando convocatorias de ${anio}…`, 'aviso'));
   try {
-    convocatorias = await cargarConvocatorias();
+    convocatorias = await cargarConvocatorias(anio);
     renderResultados();
+  } catch (err) {
+    console.error(err);
+    elResultados.replaceChildren(
+      el('p', 'No se pudieron cargar las convocatorias. Recarga la página o inténtalo más tarde.', 'error'),
+    );
+  }
+}
+
+async function init() {
+  try {
+    aniosDisponibles = await cargarAnios();
+    anioPorDefecto = seleccionarAnioPorDefecto(aniosDisponibles, new Date().getFullYear());
+    filtros.anio = anioPorDefecto;
+    construirFiltros();
+    await cargarYRenderizarAnio(filtros.anio);
   } catch (err) {
     console.error(err);
     elContador.textContent = '';
