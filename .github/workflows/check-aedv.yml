@@ -1,0 +1,39 @@
+name: Check AEDV Becas
+
+on:
+  schedule:
+    - cron: '0 8 * * *'
+  workflow_dispatch:
+
+permissions:
+  issues: write
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+
+      - name: Check AEDV for new PDFs
+        id: aedv
+        run: node scripts/check-aedv.mjs
+
+      - name: Open issue for new PDFs
+        if: steps.aedv.outputs.has_new == 'true'
+        uses: actions/github-script@v7
+        env:
+          NEW_PDFS: ${{ steps.aedv.outputs.new_pdfs }}
+        with:
+          script: |
+            const list = process.env.NEW_PDFS.split('\n').filter(Boolean).map(u => `- ${u}`).join('\n');
+            await github.rest.issues.create({
+              owner: context.repo.owner,
+              repo: context.repo.repo,
+              title: `Nuevos PDFs detectados en AEDV (${new Date().toISOString().slice(0, 10)})`,
+              body: `Se han detectado PDFs en https://aedv.es/becas/ que aún no están en \`data/\`:\n\n${list}`
+            });
