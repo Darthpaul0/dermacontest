@@ -19,12 +19,22 @@ const GRUPOS_FILTRO = [
     etiqueta: 'Estado',
     opciones: [['todas', 'Todas'], ['abiertas', 'Solo abiertas']],
   },
+  {
+    clave: 'dotacion',
+    etiqueta: 'Dotación',
+    opciones: [
+      ['todas', 'Todas'],
+      ['hasta-2000', 'Hasta 2.000 €'],
+      ['2001-5000', '2.001 – 5.000 €'],
+      ['mas-5000', 'Más de 5.000 €'],
+    ],
+  },
 ];
 
 const TEXTO_TIPO = { premio: 'Premio', beca: 'Beca', ayuda: 'Ayuda', concurso: 'Concurso' };
 const TEXTO_ESTADO = { abierta: 'Abierta', cerrada: 'Cerrada', sin_plazo: 'Sin plazo', proxima: 'Próxima' };
 
-const filtros = { anio: null, tipo: 'todos', residentes: 'todos', estado: 'todas' };
+const filtros = { anio: null, tipo: 'todos', residentes: 'todos', estado: 'todas', dotacion: 'todas' };
 let anioPorDefecto = null;
 let aniosDisponibles = [];
 const cachePorAnio = new Map();
@@ -145,7 +155,8 @@ function actualizarBotonFiltros() {
     (filtros.anio !== anioPorDefecto ? 1 : 0) +
     (filtros.tipo !== 'todos' ? 1 : 0) +
     (filtros.residentes !== 'todos' ? 1 : 0) +
-    (filtros.estado !== 'todas' ? 1 : 0);
+    (filtros.estado !== 'todas' ? 1 : 0) +
+    (filtros.dotacion !== 'todas' ? 1 : 0);
   elTextoBotonFiltros.textContent = activos > 0 ? `Filtros (${activos})` : 'Filtros';
 }
 

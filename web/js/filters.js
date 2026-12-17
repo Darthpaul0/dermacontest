@@ -43,18 +43,28 @@ function compararConvocatorias(a, b, hoy) {
   return a.nombre.localeCompare(b.nombre, 'es');
 }
 
+function cumpleDotacion(c, dotacion) {
+  if (dotacion === 'todas') return true;
+  if (c.dotacion_eur == null) return false;
+  if (dotacion === 'hasta-2000') return c.dotacion_eur <= 2000;
+  if (dotacion === '2001-5000') return c.dotacion_eur > 2000 && c.dotacion_eur <= 5000;
+  if (dotacion === 'mas-5000') return c.dotacion_eur > 5000;
+  return true;
+}
+
 /**
  * Filtra y ordena convocatorias. No muta la entrada.
  * @param {object[]} convocatorias
- * @param {{tipo?: string, residentes?: string, estado?: string}} opciones
+ * @param {{tipo?: string, residentes?: string, estado?: string, dotacion?: string}} opciones
  *   tipo: 'todos'|'premio'|'beca'|'ayuda'|'concurso'
  *   residentes: 'todos'|'si'|'no' ('si': para_residentes === true; 'no': para_residentes === false)
  *   estado: 'todas'|'abiertas' (solo estado 'abierta')
+ *   dotacion: 'todas'|'hasta-2000'|'2001-5000'|'mas-5000'
  * @param {string} hoy 'YYYY-MM-DD'
  * @returns {object[]} array nuevo
  */
 export function filtrarYOrdenar(convocatorias, opciones = {}, hoy) {
-  const { tipo = 'todos', residentes = 'todos', estado = 'todas' } = opciones;
+  const { tipo = 'todos', residentes = 'todos', estado = 'todas', dotacion = 'todas' } = opciones;
 
   return convocatorias
     .filter(c =>
@@ -62,6 +72,7 @@ export function filtrarYOrdenar(convocatorias, opciones = {}, hoy) {
       (residentes === 'todos' ||
         (residentes === 'si' && c.para_residentes === true) ||
         (residentes === 'no' && c.para_residentes === false)) &&
-      (estado === 'todas' || estadoConvocatoria(c, hoy) === 'abierta'))
+      (estado === 'todas' || estadoConvocatoria(c, hoy) === 'abierta') &&
+      cumpleDotacion(c, dotacion))
     .sort((a, b) => compararConvocatorias(a, b, hoy));
 }

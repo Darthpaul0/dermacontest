@@ -89,6 +89,21 @@ test('filtrarYOrdenar: estado "abiertas" solo deja estado abierta', () => {
   assert.equal(todas.length, 4);
 });
 
+test('filtrarYOrdenar: dotacion filtra por rangos y excluye null salvo en todas', () => {
+  const lista = [
+    conv({ id: 'baja', dotacion_eur: 1500 }),
+    conv({ id: 'lim1', dotacion_eur: 2000 }),
+    conv({ id: 'media', dotacion_eur: 3000 }),
+    conv({ id: 'lim2', dotacion_eur: 5000 }),
+    conv({ id: 'alta', dotacion_eur: 12000 }),
+    conv({ id: 'sin', dotacion_eur: null }),
+  ];
+  assert.equal(filtrarYOrdenar(lista, { dotacion: 'todas' }, HOY).length, 6);
+  assert.deepEqual(filtrarYOrdenar(lista, { dotacion: 'hasta-2000' }, HOY).map(c => c.id).sort(), ['baja', 'lim1']);
+  assert.deepEqual(filtrarYOrdenar(lista, { dotacion: '2001-5000' }, HOY).map(c => c.id).sort(), ['lim2', 'media']);
+  assert.deepEqual(filtrarYOrdenar(lista, { dotacion: 'mas-5000' }, HOY).map(c => c.id), ['alta']);
+});
+
 test('filtrarYOrdenar: combina filtros', () => {
   const lista = [
     conv({ id: 'ok', tipo: 'beca', para_residentes: true, plazo_fin: '2026-12-31' }),
@@ -157,10 +172,12 @@ test('filtrarYOrdenar sobre el JSON real: 16 convocatorias y todas las combinaci
   for (const tipo of ['todos', 'premio', 'beca', 'ayuda', 'concurso']) {
     for (const residentes of ['todos', 'si', 'no']) {
       for (const estado of ['todas', 'abiertas']) {
-        const r = filtrarYOrdenar(lista, { tipo, residentes, estado }, hoyReal);
-        assert.ok(Array.isArray(r), `${tipo}/${residentes}/${estado} debe devolver array`);
-        assert.ok(r.length <= lista.length);
-        for (const c of r) assert.ok(lista.includes(c));
+        for (const dotacion of ['todas', 'hasta-2000', '2001-5000', 'mas-5000']) {
+          const r = filtrarYOrdenar(lista, { tipo, residentes, estado, dotacion }, hoyReal);
+          assert.ok(Array.isArray(r), `${tipo}/${residentes}/${estado}/${dotacion} debe devolver array`);
+          assert.ok(r.length <= lista.length);
+          for (const c of r) assert.ok(lista.includes(c));
+        }
       }
     }
   }
