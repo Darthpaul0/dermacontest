@@ -43,9 +43,10 @@ function el(tag, texto, clase) {
   return e;
 }
 
-function fila(etiqueta, valor) {
+function fila(etiqueta, valor, vacio = false) {
   const div = el('div', null, 'fila');
-  div.append(el('dt', etiqueta), el('dd', valor));
+  const dd = el('dd', valor, vacio ? 'valor-vacio' : null);
+  div.append(el('dt', etiqueta), dd);
   return div;
 }
 
@@ -90,15 +91,21 @@ function crearTarjeta(c, hoy) {
   badges.append(badgeTipo, badgeEstado);
 
   const meta = el('dl', null, 'meta');
-  if (c.organizador != null) meta.append(fila('Organiza', c.organizador));
-  if (c.patrocinador != null) meta.append(fila('Patrocina', c.patrocinador));
+  meta.append(fila('Organiza', c.organizador ?? 'No indicado', c.organizador == null));
+  meta.append(fila('Patrocina', c.patrocinador ?? 'No indicado', c.patrocinador == null));
   if (c.dotacion != null) {
     const dotacion = fila('Dotación', c.dotacion);
     dotacion.querySelector('dd').classList.add('dotacion');
     meta.append(dotacion);
+  } else {
+    meta.append(fila('Dotación', 'No indicada', true));
   }
-  meta.append(fila('Plazo', textoPlazo(c, estado)));
-  if (c.fecha_resolucion != null) meta.append(fila('Resolución', fmtFecha(c.fecha_resolucion)));
+  meta.append(fila('Plazo', textoPlazo(c, estado), c.plazo_fin == null));
+  meta.append(fila(
+    'Resolución',
+    c.fecha_resolucion != null ? fmtFecha(c.fecha_resolucion) : 'No indicada',
+    c.fecha_resolucion == null,
+  ));
 
   const residentes = textoResidentes(c.para_residentes);
   const pill = el('span', residentes.texto, 'pill');
@@ -108,11 +115,9 @@ function crearTarjeta(c, hoy) {
   filaResidentes.querySelector('dd').append(pill);
   meta.append(filaResidentes);
 
-  if (c.requisitos != null) {
-    const req = fila('Requisitos', c.requisitos);
-    req.classList.add('fila-ancha');
-    meta.append(req);
-  }
+  const req = fila('Requisitos', c.requisitos ?? 'No indicados', c.requisitos == null);
+  req.classList.add('fila-ancha');
+  meta.append(req);
 
   const acciones = el('div', null, 'acciones');
   if (esUrlWeb(c.url_bases)) {

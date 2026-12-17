@@ -287,6 +287,11 @@ a { color: var(--primario); }
   color: var(--primario);
 }
 
+.valor-vacio {
+  color: var(--texto-suave);
+  font-style: italic;
+}
+
 .acciones {
   display: grid;
   gap: 10px;
