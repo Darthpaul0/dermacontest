@@ -14,22 +14,27 @@
 ## Estado actual (para retomar en la próxima sesión)
 
 - Pasos 1 y 2 completados. Fuentes en `FUENTES.md`.
-- Paso 3, parte 1 completada: 16 convocatorias 2026 de AEDV extraídas de sus PDF a `data/convocatorias-2026.json` (plazo, dotación, requisitos, fecha de resolución, URL del PDF).
-- Paso 3, parte 2 (web) completada y revisada en escritorio y móvil en `web/` (estática, sin dependencias; filtros en barra lateral en escritorio y menú hamburguesa en móvil; filtro de residentes con `Todos`/`Sí`/`No`; tests con `npm test`: 13/13 OK).
-- Próximo paso: publicación en GitHub Pages (`dermacontest.com`, requiere crear repositorio remoto) y configuración de la automatización diaria vía GitHub Actions (propuesta: detectar PDF nuevos en `aedv.es/becas/`).
+- Paso 3 completado:
+  - Datos históricos 2020–2026 extraídos de los PDF de AEDV (`data/convocatorias-2020.json` a `data/convocatorias-2026.json`, 92 convocatorias en total) + manifiesto `data/anios.json`.
+  - Web estática en `web/` (sin dependencias): rediseñada, con barra lateral en escritorio y menú hamburguesa en móvil; filtros de Año, Tipo, Residentes (`Todos`/`Sí`/`No`), Estado y Dotación; todos los campos visibles en tarjeta; pestaña **Hall of Fame** con ranking por hospital y 15 ganadores oficiales 2025–2026 en `data/ganadores.json` + nota RGPD y nota sin cookies en el pie.
+  - Automatización diaria lista para GitHub: `scripts/check-aedv.mjs` (`npm run check:aedv`) y `.github/workflows/check-aedv.yml` (detecta PDF nuevos en `aedv.es/becas/` y abre Issue).
+  - Tests con `npm test`: **18/18 OK**.
+- Próxima sesión:
+  1. Conectar las alertas al canal público de **Telegram** (cuando `.github/workflows/check-aedv.yml` detecte nuevos PDFs).
+  2. Crear el repositorio remoto en GitHub, publicar en **GitHub Pages** (sirviendo `web/` + `data/`) y apuntar el dominio `dermacontest.com`.
 - Decisiones tomadas:
   - AEDV es la fuente principal. Los laboratorios se revisan de forma puntual, no se rastrean uno a uno.
   - La sociedad de referencia es AEDV. SEDERM no es válida (una versión anterior de `FUENTES.md` lo citó por error).
   - Fuentes internacionales (EADV, AAD) como secundarias.
   - Alertas de nuevas convocatorias vía canal público de **Telegram** (evita almacenar datos personales de suscriptores).
-- Pendiente de decidir: si el scraping se hace sobre los PDF o sobre las páginas HTML de AEDV, y la frecuencia (diaria vía GitHub Actions u otra).
+  - Scraping diario vía GitHub Actions sobre los enlaces PDF de `https://aedv.es/becas/`.
 
 ---
 
 ## Mejoras futuras (Backlog)
 
-1. **Histórico por años**: añadir un filtro de año (con el año actual por defecto) para consultar convocatorias de ediciones anteriores.
-2. **Ganadores y Hall of Fame**: recopilar los ganadores públicos de cada convocatoria (si AEDV los publica) para mostrar un ranking o cuadro de honor. *Nota RGPD*: limitar a información publicada oficialmente, enlazar a la fuente de AEDV e incluir un contacto para solicitar retirada si alguien lo pide.
-3. **Rediseño visual ligero**: pulir la estética manteniendo la sencillez y velocidad actuales (sin frameworks).
-4. **Alertas por canal de Telegram + nota legal mínima**: conectar la automatización diaria con un canal público de Telegram para avisar al instante cuando salga una nueva convocatoria, y añadir una breve nota de privacidad/aviso legal en el pie de página (sin cookies ni analítica).
+1. ✅ **Histórico por años**: implementado (2020–2026 en `data/anios.json`, año actual por defecto).
+2. ✅ **Ganadores y Hall of Fame**: implementado en pestaña `#hall-of-fame` con `data/ganadores.json` (2025–2026) y ranking por hospital.
+3. ✅ **Rediseño visual ligero**: implementado.
+4. 🔄 **Alertas por canal de Telegram + nota legal mínima**: nota sin cookies añadida en el pie de página; pendiente conectar el bot de Telegram a `.github/workflows/check-aedv.yml`.
 
