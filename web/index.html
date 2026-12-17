@@ -16,13 +16,26 @@
 
     <noscript><p class="aviso">Necesitas JavaScript activado para ver las convocatorias.</p></noscript>
 
-    <section class="filtros" id="filtros" aria-label="Filtros"></section>
+    <div class="layout">
+      <button type="button" class="boton-filtros" id="boton-filtros" aria-expanded="false" aria-controls="filtros">
+        <svg class="icono-menu" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true">
+          <line x1="3" y1="6" x2="21" y2="6"></line>
+          <line x1="3" y1="12" x2="21" y2="12"></line>
+          <line x1="3" y1="18" x2="21" y2="18"></line>
+        </svg>
+        <span id="texto-boton-filtros">Filtros</span>
+      </button>
 
-    <p class="contador" id="contador" aria-live="polite"></p>
+      <aside class="filtros" id="filtros" aria-label="Filtros"></aside>
 
-    <section class="resultados" id="resultados" aria-live="polite">
-      <p class="aviso">Cargando convocatorias…</p>
-    </section>
+      <div class="contenido-principal">
+        <p class="contador" id="contador" aria-live="polite"></p>
+
+        <section class="resultados" id="resultados" aria-live="polite">
+          <p class="aviso">Cargando convocatorias…</p>
+        </section>
+      </div>
+    </div>
 
     <footer class="pie">
       <p>Datos extraídos de las bases oficiales de la AEDV. Verifica siempre plazos y requisitos en la fuente.</p>

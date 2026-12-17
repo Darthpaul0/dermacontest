@@ -62,14 +62,16 @@ test('filtrarYOrdenar: tipo filtra por el tipo exacto; todos no filtra', () => {
   assert.deepEqual(filtrarYOrdenar(lista, { tipo: 'concurso', residentes: 'todos', estado: 'todas' }, HOY).map(c => c.id), ['d']);
 });
 
-test('filtrarYOrdenar: residentes "si" excluye null y false', () => {
+test('filtrarYOrdenar: residentes "si" y "no" excluyen los otros valores', () => {
   const lista = [
     conv({ id: 'si', para_residentes: true }),
     conv({ id: 'no', para_residentes: false }),
     conv({ id: 'null', para_residentes: null }),
   ];
-  const r = filtrarYOrdenar(lista, { tipo: 'todos', residentes: 'si', estado: 'todas' }, HOY);
-  assert.deepEqual(r.map(c => c.id), ['si']);
+  const rSi = filtrarYOrdenar(lista, { tipo: 'todos', residentes: 'si', estado: 'todas' }, HOY);
+  assert.deepEqual(rSi.map(c => c.id), ['si']);
+  const rNo = filtrarYOrdenar(lista, { tipo: 'todos', residentes: 'no', estado: 'todas' }, HOY);
+  assert.deepEqual(rNo.map(c => c.id), ['no']);
   const todos = filtrarYOrdenar(lista, { tipo: 'todos', residentes: 'todos', estado: 'todas' }, HOY);
   assert.equal(todos.length, 3);
 });
@@ -146,7 +148,7 @@ test('filtrarYOrdenar sobre el JSON real: 16 convocatorias y todas las combinaci
   }
 
   for (const tipo of ['todos', 'premio', 'beca', 'ayuda', 'concurso']) {
-    for (const residentes of ['todos', 'si']) {
+    for (const residentes of ['todos', 'si', 'no']) {
       for (const estado of ['todas', 'abiertas']) {
         const r = filtrarYOrdenar(lista, { tipo, residentes, estado }, hoyReal);
         assert.ok(Array.isArray(r), `${tipo}/${residentes}/${estado} debe devolver array`);

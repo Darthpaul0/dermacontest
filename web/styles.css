@@ -65,11 +65,42 @@ a { color: var(--primario); }
   font-weight: 600;
 }
 
-/* Filtros: chips en fila horizontal con scroll */
+/* Filtros: en móvil colapsables tras botón tipo menú hamburguesa */
+.boton-filtros {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: var(--tap);
+  padding: 0 16px;
+  margin-bottom: 12px;
+  border: 2px solid var(--primario);
+  border-radius: var(--radio);
+  background: var(--tarjeta);
+  color: var(--primario);
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.boton-filtros[aria-expanded="true"] {
+  background: var(--primario);
+  color: #ffffff;
+}
+
 .filtros {
-  display: grid;
+  display: none;
   gap: 12px;
   margin-bottom: 12px;
+  padding: 16px;
+  background: var(--tarjeta);
+  border: 1px solid var(--borde);
+  border-radius: var(--radio);
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.08);
+}
+
+.filtros.abierto {
+  display: grid;
 }
 
 .grupo-filtro {
@@ -86,11 +117,9 @@ a { color: var(--primario); }
 
 .chips {
   display: flex;
+  flex-wrap: wrap;
   gap: 8px;
-  overflow-x: auto;
-  padding: 2px 2px 6px;
-  -webkit-overflow-scrolling: touch;
-  scrollbar-width: thin;
+  padding: 2px 0;
 }
 
 .chip {
@@ -245,5 +274,35 @@ a { color: var(--primario); }
 @media (min-width: 480px) {
   .acciones {
     grid-template-columns: 1fr 1fr;
+  }
+}
+
+/* Escritorio / tablet: filtros en barra lateral */
+@media (min-width: 768px) {
+  .contenedor {
+    max-width: 1040px;
+    padding: 24px;
+  }
+
+  .layout {
+    display: grid;
+    grid-template-columns: 260px 1fr;
+    gap: 24px;
+    align-items: start;
+  }
+
+  .boton-filtros {
+    display: none;
+  }
+
+  .filtros {
+    display: grid;
+    position: sticky;
+    top: 16px;
+    margin-bottom: 0;
+  }
+
+  .contador {
+    margin-top: 0;
   }
 }

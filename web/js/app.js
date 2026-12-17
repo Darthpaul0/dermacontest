@@ -11,7 +11,7 @@ const GRUPOS_FILTRO = [
   {
     clave: 'residentes',
     etiqueta: 'Residentes',
-    opciones: [['todos', 'Todos'], ['si', 'Para residentes']],
+    opciones: [['todos', 'Todos'], ['si', 'Sí'], ['no', 'No']],
   },
   {
     clave: 'estado',
@@ -27,6 +27,8 @@ const filtros = { tipo: 'todos', residentes: 'todos', estado: 'todas' };
 let convocatorias = [];
 
 const elFiltros = document.getElementById('filtros');
+const elBotonFiltros = document.getElementById('boton-filtros');
+const elTextoBotonFiltros = document.getElementById('texto-boton-filtros');
 const elResultados = document.getElementById('resultados');
 const elContador = document.getElementById('contador');
 
@@ -125,10 +127,19 @@ function enlaceBoton(texto, href, secundario) {
   return a;
 }
 
+function actualizarBotonFiltros() {
+  const activos =
+    (filtros.tipo !== 'todos' ? 1 : 0) +
+    (filtros.residentes !== 'todos' ? 1 : 0) +
+    (filtros.estado !== 'todas' ? 1 : 0);
+  elTextoBotonFiltros.textContent = activos > 0 ? `Filtros (${activos})` : 'Filtros';
+}
+
 function renderResultados() {
   const hoy = hoyLocal();
   const lista = filtrarYOrdenar(convocatorias, filtros, hoy);
 
+  actualizarBotonFiltros();
   elContador.textContent = `Mostrando ${lista.length} de ${convocatorias.length} convocatorias`;
 
   if (lista.length === 0) {
@@ -168,6 +179,10 @@ function crearGrupoFiltro({ clave, etiqueta, opciones }) {
 
 function construirFiltros() {
   elFiltros.replaceChildren(...GRUPOS_FILTRO.map(crearGrupoFiltro));
+  elBotonFiltros.addEventListener('click', () => {
+    const abierto = elFiltros.classList.toggle('abierto');
+    elBotonFiltros.setAttribute('aria-expanded', String(abierto));
+  });
 }
 
 async function cargarConvocatorias() {

@@ -36,7 +36,7 @@ function compararConvocatorias(a, b, hoy) {
  * @param {object[]} convocatorias
  * @param {{tipo?: string, residentes?: string, estado?: string}} opciones
  *   tipo: 'todos'|'premio'|'beca'|'ayuda'|'concurso'
- *   residentes: 'todos'|'si' (solo para_residentes === true)
+ *   residentes: 'todos'|'si'|'no' ('si': para_residentes === true; 'no': para_residentes === false)
  *   estado: 'todas'|'abiertas' (solo estado 'abierta')
  * @param {string} hoy 'YYYY-MM-DD'
  * @returns {object[]} array nuevo
@@ -47,7 +47,9 @@ export function filtrarYOrdenar(convocatorias, opciones = {}, hoy) {
   return convocatorias
     .filter(c =>
       (tipo === 'todos' || c.tipo === tipo) &&
-      (residentes === 'todos' || c.para_residentes === true) &&
+      (residentes === 'todos' ||
+        (residentes === 'si' && c.para_residentes === true) ||
+        (residentes === 'no' && c.para_residentes === false)) &&
       (estado === 'todas' || estadoConvocatoria(c, hoy) === 'abierta'))
     .sort((a, b) => compararConvocatorias(a, b, hoy));
 }
