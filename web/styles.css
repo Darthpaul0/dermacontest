@@ -104,6 +104,22 @@ a { color: var(--primario); }
   background: var(--primario-suave);
 }
 
+.cabecera-marca {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  margin-top: 6px;
+}
+
+.cabecera-logo {
+  width: 68px;
+  height: 68px;
+  flex: 0 0 auto;
+  border-radius: 16px;
+  border: 1px solid var(--borde);
+  box-shadow: var(--sombra);
+}
+
 .cabecera h1 {
   margin: 0 0 6px;
   font-size: 1.85rem;
@@ -547,6 +563,11 @@ a { color: var(--primario); }
 
   .cabecera {
     padding: 24px 28px;
+  }
+
+  .cabecera-logo {
+    width: 76px;
+    height: 76px;
   }
 
   .layout {
