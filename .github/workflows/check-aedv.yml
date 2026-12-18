@@ -37,3 +37,11 @@ jobs:
               title: `Nuevos PDFs detectados en AEDV (${new Date().toISOString().slice(0, 10)})`,
               body: `Se han detectado PDFs en https://aedv.es/becas/ que aún no están en \`data/\`:\n\n${list}`
             });
+
+      - name: Send Telegram alert
+        if: steps.aedv.outputs.has_new == 'true'
+        env:
+          NEW_PDFS: ${{ steps.aedv.outputs.new_pdfs }}
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+        run: node scripts/notify-telegram.mjs

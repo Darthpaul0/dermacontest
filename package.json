@@ -3,7 +3,7 @@
   "private": true,
   "description": "Calendario de concursos y becas para residentes de dermatología",
   "scripts": {
-    "test": "node --test \"web/test/**/*.test.js\"",
+    "test": "node --test \"web/test/**/*.test.js\" \"scripts/**/*.test.mjs\"",
     "check:aedv": "node scripts/check-aedv.mjs"
   }
 }
