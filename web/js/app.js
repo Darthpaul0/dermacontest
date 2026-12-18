@@ -6,9 +6,10 @@ import {
   seleccionarAnioPorDefecto,
 } from './filters.js';
 
-const URL_ANIOS = '../data/anios.json';
-const URL_GANADORES = '../data/ganadores.json';
-const urlDatosAnio = anio => `../data/convocatorias-${anio}.json`;
+const DATA_DIR = location.pathname.includes('/web/') ? '../data' : './data';
+const URL_ANIOS = `${DATA_DIR}/anios.json`;
+const URL_GANADORES = `${DATA_DIR}/ganadores.json`;
+const urlDatosAnio = anio => `${DATA_DIR}/convocatorias-${anio}.json`;
 
 const GRUPOS_FILTRO = [
   {
