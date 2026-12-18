@@ -4,6 +4,12 @@ on:
   schedule:
     - cron: '0 8 * * *'
   workflow_dispatch:
+    inputs:
+      test_telegram:
+        description: 'Enviar mensaje de prueba a Telegram'
+        required: false
+        type: boolean
+        default: false
 
 permissions:
   issues: write
@@ -39,9 +45,10 @@ jobs:
             });
 
       - name: Send Telegram alert
-        if: steps.aedv.outputs.has_new == 'true'
+        if: steps.aedv.outputs.has_new == 'true' || inputs.test_telegram == true
         env:
           NEW_PDFS: ${{ steps.aedv.outputs.new_pdfs }}
+          TEST_TELEGRAM: ${{ inputs.test_telegram }}
           TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
           TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
         run: node scripts/notify-telegram.mjs

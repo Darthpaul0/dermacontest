@@ -48,16 +48,11 @@ export function formatTelegramMessage(urls) {
   return `${header}\n\n${lines.join('\n')}${footer}`;
 }
 
-export async function sendTelegramAlert({ token, chatId, urls, fetchImpl = fetch }) {
-  const cleanUrls = urls.map(u => u.trim()).filter(Boolean);
-  if (cleanUrls.length === 0) {
-    return { sent: false, reason: 'no_urls' };
-  }
-  if (!token || !chatId) {
-    return { sent: false, reason: 'missing_config' };
-  }
+export function formatTelegramTestMessage() {
+  return '<b>[TEST] Alertas de Dermacontest conectadas</b>\n\nMensaje de prueba desde GitHub Actions. Consulta <a href="https://dermacontest.com">dermacontest.com</a>';
+}
 
-  const text = formatTelegramMessage(cleanUrls);
+async function postTelegramMessage({ token, chatId, text, fetchImpl = fetch }) {
   const endpoint = `https://api.telegram.org/bot${token}/sendMessage`;
 
   const res = await fetchImpl(endpoint, {
@@ -80,7 +75,42 @@ export async function sendTelegramAlert({ token, chatId, urls, fetchImpl = fetch
   return { sent: true, messageId: payload.result?.message_id };
 }
 
+export async function sendTelegramAlert({ token, chatId, urls, fetchImpl = fetch }) {
+  const cleanUrls = urls.map(u => u.trim()).filter(Boolean);
+  if (cleanUrls.length === 0) {
+    return { sent: false, reason: 'no_urls' };
+  }
+  if (!token || !chatId) {
+    return { sent: false, reason: 'missing_config' };
+  }
+
+  const text = formatTelegramMessage(cleanUrls);
+  return postTelegramMessage({ token, chatId, text, fetchImpl });
+}
+
+export async function sendTelegramTestAlert({ token, chatId, fetchImpl = fetch }) {
+  if (!token || !chatId) {
+    return { sent: false, reason: 'missing_config' };
+  }
+
+  return postTelegramMessage({ token, chatId, text: formatTelegramTestMessage(), fetchImpl });
+}
+
 async function main() {
+  const token = process.env.TELEGRAM_BOT_TOKEN?.trim();
+  const chatId = process.env.TELEGRAM_CHAT_ID?.trim();
+  const isTest = process.env.TEST_TELEGRAM === 'true' || process.argv.includes('--test');
+
+  if (isTest) {
+    if (!token || !chatId) {
+      console.error('TELEGRAM_BOT_TOKEN and TELEGRAM_CHAT_ID are required for a Telegram test run.');
+      process.exit(1);
+    }
+    const result = await sendTelegramTestAlert({ token, chatId });
+    console.log(`Telegram test alert sent (message_id=${result.messageId ?? 'unknown'}).`);
+    return;
+  }
+
   const envUrls = (process.env.NEW_PDFS ?? '').split(/\r?\n/);
   const argUrls = process.argv.slice(2);
   const urls = (argUrls.length > 0 ? argUrls : envUrls).map(u => u.trim()).filter(Boolean);
@@ -89,9 +119,6 @@ async function main() {
     console.log('No new PDFs to notify.');
     return;
   }
-
-  const token = process.env.TELEGRAM_BOT_TOKEN?.trim();
-  const chatId = process.env.TELEGRAM_CHAT_ID?.trim();
 
   if (!token || !chatId) {
     console.warn('TELEGRAM_BOT_TOKEN or TELEGRAM_CHAT_ID not set; skipping Telegram alert.');
