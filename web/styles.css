@@ -117,7 +117,8 @@ a { color: var(--primario); }
   color: #ffffff;
 }
 
-.enlace-telegram {
+.enlace-telegram,
+.enlace-volver {
   display: inline-flex;
   align-items: center;
   gap: 8px;
@@ -133,7 +134,8 @@ a { color: var(--primario); }
   transition: background-color 0.15s ease, color 0.15s ease;
 }
 
-.enlace-telegram:hover {
+.enlace-telegram:hover,
+.enlace-volver:hover {
   background: var(--primario-suave);
 }
 
@@ -274,6 +276,14 @@ a { color: var(--primario); }
 
 .tarjeta:hover {
   box-shadow: 0 4px 16px rgba(15, 23, 42, 0.08);
+}
+
+.tarjeta p {
+  margin: 0 0 10px;
+}
+
+.tarjeta p:last-child {
+  margin-bottom: 0;
 }
 
 .badges {
