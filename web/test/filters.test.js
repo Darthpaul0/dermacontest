@@ -7,6 +7,7 @@ import {
   estadoConvocatoria,
   filtrarGanadores,
   filtrarYOrdenar,
+  formatearHospital,
   rankingHospitales,
   seleccionarAnioPorDefecto,
 } from '../js/filters.js';
@@ -214,9 +215,33 @@ test('rankingHospitales: cuenta premios por hospital, ignora null y ordena desce
   ]);
 });
 
+test('rankingHospitales: conserva provincia cuando viene informada', () => {
+  const lista = [
+    { hospital: 'H1', provincia: 'Granada' },
+    { hospital: 'H1', provincia: 'Granada' },
+  ];
+  assert.deepEqual(rankingHospitales(lista), [{ hospital: 'H1', provincia: 'Granada', premios: 2 }]);
+});
+
+test('formatearHospital: añade la provincia entre paréntesis', () => {
+  assert.equal(formatearHospital('Hospital A', 'Sevilla'), 'Hospital A (Sevilla)');
+});
+
+test('formatearHospital: sin provincia devuelve solo el hospital', () => {
+  assert.equal(formatearHospital('Hospital A', null), 'Hospital A');
+});
+
+test('formatearHospital: sin hospital devuelve null', () => {
+  assert.equal(formatearHospital(null, 'Sevilla'), null);
+});
+
 test('ganadores.json real: carga correctamente y genera ranking válido', () => {
   const datos = JSON.parse(readFileSync(GANADORES_PATH, 'utf8'));
   assert.ok(Array.isArray(datos.ganadores) && datos.ganadores.length > 0);
+  for (const g of datos.ganadores) {
+    if (!g.hospital) continue;
+    assert.ok(typeof g.provincia === 'string' && g.provincia.trim().length > 0, `${g.id} sin provincia`);
+  }
   const ranking = rankingHospitales(datos.ganadores);
   assert.ok(ranking.length > 0);
   assert.ok(ranking[0].premios >= ranking[ranking.length - 1].premios);

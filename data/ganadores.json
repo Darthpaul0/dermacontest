@@ -8,6 +8,7 @@
       "premio": "1.º Premio Comunicación Oral",
       "ganador": "Dra. Mónica Gómez",
       "hospital": "Hospital Universitario Virgen Macarena",
+      "provincia": "Sevilla",
       "trabajo": "Evolución de la teledermatología en España tras la pandemia COVID-19: estudio longitudinal basado en encuestas",
       "fuente_url": "https://aedv.es/la-xx-reunion-nacional-de-residentes-de-dermatologia-y-venereologia-reconoce-los-mejores-trabajos-cientificos-de-sus-participantes/"
     },
@@ -18,6 +19,7 @@
       "premio": "2.º Premio Comunicación Oral",
       "ganador": "Dr. Vicente Márquez Garrido",
       "hospital": "Hospital Universitario Puerto Real",
+      "provincia": "Cádiz",
       "trabajo": "Estratificación pronóstica del carcinoma escamoso mediante BWH, NCCN y RISCC: análisis de una cohorte hospitalaria",
       "fuente_url": "https://aedv.es/la-xx-reunion-nacional-de-residentes-de-dermatologia-y-venereologia-reconoce-los-mejores-trabajos-cientificos-de-sus-participantes/"
     },
@@ -28,6 +30,7 @@
       "premio": "3.º Premio Comunicación Oral",
       "ganador": "Dra. Miriam Cruz Gómez",
       "hospital": "Hospital Universitario de Torrejón de Ardoz",
+      "provincia": "Madrid",
       "trabajo": "Calcinosis refractaria en dermatomiositis juvenil: experiencia clínica con anifrolumab y revisión de la literatura",
       "fuente_url": "https://aedv.es/la-xx-reunion-nacional-de-residentes-de-dermatologia-y-venereologia-reconoce-los-mejores-trabajos-cientificos-de-sus-participantes/"
     },
@@ -38,6 +41,7 @@
       "premio": "1.º Premio Comunicación Póster",
       "ganador": "Dra. Noemí Gómez",
       "hospital": "Hospital General Universitario Gregorio Marañón",
+      "provincia": "Madrid",
       "trabajo": "Necrólisis epidérmica tóxica en síndrome NORSE: cuando retirar el fármaco no es una opción",
       "fuente_url": "https://aedv.es/la-xx-reunion-nacional-de-residentes-de-dermatologia-y-venereologia-reconoce-los-mejores-trabajos-cientificos-de-sus-participantes/"
     },
@@ -48,6 +52,7 @@
       "premio": "2.º Premio Comunicación Póster",
       "ganador": "Dra. Andrea Sánchez Moreno",
       "hospital": "Hospital Universitario Puerta del Mar",
+      "provincia": "Cádiz",
       "trabajo": "Patrones clínicos de respuesta a anifrolumab en dermatomiositis refractaria clínicamente compleja",
       "fuente_url": "https://aedv.es/la-xx-reunion-nacional-de-residentes-de-dermatologia-y-venereologia-reconoce-los-mejores-trabajos-cientificos-de-sus-participantes/"
     },
@@ -58,6 +63,7 @@
       "premio": "3.º Premio Comunicación Póster",
       "ganador": "Dr. Iker Narváez",
       "hospital": "Hospital Universitario de Basurto",
+      "provincia": "Vizcaya",
       "trabajo": "Lesiones faciales como manifestación de Mpox: caso clínico y revisión de la literatura",
       "fuente_url": "https://aedv.es/la-xx-reunion-nacional-de-residentes-de-dermatologia-y-venereologia-reconoce-los-mejores-trabajos-cientificos-de-sus-participantes/"
     },
@@ -68,6 +74,7 @@
       "premio": "1.º Premio Imagen Clínica",
       "ganador": "Dr. Fabià Torres Betato",
       "hospital": "Hospital de la Santa Creu i Sant Pau",
+      "provincia": "Barcelona",
       "trabajo": "Cuando la úlcera te alucina, piensa en cocaína",
       "fuente_url": "https://aedv.es/la-xx-reunion-nacional-de-residentes-de-dermatologia-y-venereologia-reconoce-los-mejores-trabajos-cientificos-de-sus-participantes/"
     },
@@ -78,6 +85,7 @@
       "premio": "2.º Premio Imagen Clínica",
       "ganador": "Dr. Javier Torres Marcos",
       "hospital": "Hospital General Universitario de Guadalajara",
+      "provincia": "Guadalajara",
       "trabajo": "La penitencia del cáncer",
       "fuente_url": "https://aedv.es/la-xx-reunion-nacional-de-residentes-de-dermatologia-y-venereologia-reconoce-los-mejores-trabajos-cientificos-de-sus-participantes/"
     },
@@ -88,6 +96,7 @@
       "premio": "3.º Premio Imagen Clínica",
       "ganador": "Dr. José Gallego",
       "hospital": "Hospital Universitario Virgen de las Nieves",
+      "provincia": "Granada",
       "trabajo": "Tiña capitis: un diagnóstico brillante",
       "fuente_url": "https://aedv.es/la-xx-reunion-nacional-de-residentes-de-dermatologia-y-venereologia-reconoce-los-mejores-trabajos-cientificos-de-sus-participantes/"
     },
@@ -98,6 +107,7 @@
       "premio": "Premio al Mejor Expediente MIR 2026",
       "ganador": "Dra. Marta Cebolla Verdugo",
       "hospital": "Hospital Clínico Universitario San Cecilio",
+      "provincia": "Granada",
       "trabajo": null,
       "fuente_url": "https://aedv.es/entrevista-a-la-dra-marta-cebolla-premio-al-mejor-expediente-mir-2026/"
     },
@@ -108,6 +118,7 @@
       "premio": "Primer Accésit",
       "ganador": "Dr. Daniel Muñoz Barba",
       "hospital": "Hospital Universitario Virgen de las Nieves",
+      "provincia": "Granada",
       "trabajo": null,
       "fuente_url": "https://aedv.es/entrevista-al-dr-daniel-munoz-barba-pimer-accesit-premio-fundacion-sanitas-2026/"
     },
@@ -118,6 +129,7 @@
       "premio": "1.º Premio Concurso de Vídeos de Cirugía (1.500 €)",
       "ganador": "Andrés Grau Echevarría y equipo",
       "hospital": "Consorcio Hospital General Universitario de Valencia",
+      "provincia": "Valencia",
       "trabajo": "Colgajo paramediano frontal en sándwich para un defecto nasal de espesor total",
       "fuente_url": "https://aedv.es/el-gedoc-premia-la-participacion-en-euromelanoma-y-los-mejores-trabajos-de-su-38-a-reunion/"
     },
@@ -128,6 +140,7 @@
       "premio": "2.º Premio Concurso de Vídeos de Cirugía (700 €)",
       "ganador": "Juan Carlos Romera Pallarés y equipo",
       "hospital": "Hospital General Universitario Reina Sofía de Murcia",
+      "provincia": "Murcia",
       "trabajo": "Reconstrucción de defecto extenso del labio inferior mediante colgajo en ventrílocuo",
       "fuente_url": "https://aedv.es/el-gedoc-premia-la-participacion-en-euromelanoma-y-los-mejores-trabajos-de-su-38-a-reunion/"
     },
@@ -138,6 +151,7 @@
       "premio": "Premio Bisturí de Platino",
       "ganador": "Francisco Manuel Almazán Fernández y equipo",
       "hospital": "Hospital Clínico Universitario San Cecilio",
+      "provincia": "Granada",
       "trabajo": "Uso de sistemas de localización por radar en cirugía ganglionar de tumores cutáneos",
       "fuente_url": "https://aedv.es/premiados-en-la-37a-reunion-del-grupo-espanol-de-dermato-oncologia-y-cirugia-gedoc/"
     },
@@ -148,6 +162,7 @@
       "premio": "Accésit Cirugía",
       "ganador": "María Alejandra Ruiz Villanueva y equipo",
       "hospital": "Complejo Asistencial Universitario de Salamanca",
+      "provincia": "Salamanca",
       "trabajo": "Regeneradores dérmicos para manejo de volúmenes tisulares en defectos quirúrgicos complejos: una serie de 28 pacientes",
       "fuente_url": "https://aedv.es/premiados-en-la-37a-reunion-del-grupo-espanol-de-dermato-oncologia-y-cirugia-gedoc/"
     }

@@ -2,6 +2,7 @@ import {
   estadoConvocatoria,
   filtrarGanadores,
   filtrarYOrdenar,
+  formatearHospital,
   rankingHospitales,
   seleccionarAnioPorDefecto,
 } from './filters.js';
@@ -281,7 +282,7 @@ function crearRankingHospitales(ganadores) {
     const li = el('li', null, 'ranking-fila');
     const cab = el('div', null, 'ranking-cabecera');
     cab.append(
-      el('span', item.hospital),
+      el('span', formatearHospital(item.hospital, item.provincia)),
       el('span', `${item.premios} ${item.premios === 1 ? 'premio' : 'premios'}`, 'ranking-cuenta'),
     );
     const fondo = el('div', null, 'ranking-barra-fondo');
@@ -307,7 +308,7 @@ function crearTarjetaGanador(g) {
 
   const meta = el('dl', null, 'meta');
   meta.append(fila('Evento', g.evento));
-  meta.append(fila('Hospital', g.hospital ?? 'No indicado', g.hospital == null));
+  meta.append(fila('Hospital', formatearHospital(g.hospital, g.provincia) ?? 'No indicado', g.hospital == null));
   const trabajo = fila('Trabajo', g.trabajo ?? 'No indicado', g.trabajo == null);
   trabajo.classList.add('fila-ancha');
   meta.append(trabajo);

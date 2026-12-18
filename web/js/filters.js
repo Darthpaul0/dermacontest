@@ -96,15 +96,30 @@ export function filtrarGanadores(ganadores, opciones = {}) {
 /**
  * Agrupa premios por hospital, ordenado por número de premios descendente.
  * @param {object[]} ganadores
- * @returns {{hospital: string, premios: number}[]}
+ * @returns {{hospital: string, provincia?: string, premios: number}[]}
  */
 export function rankingHospitales(ganadores) {
   const conteo = new Map();
   for (const g of ganadores) {
     if (!g.hospital) continue;
-    conteo.set(g.hospital, (conteo.get(g.hospital) ?? 0) + 1);
+    const previo = conteo.get(g.hospital) ?? { premios: 0, provincia: null };
+    conteo.set(g.hospital, {
+      premios: previo.premios + 1,
+      provincia: previo.provincia || g.provincia || null,
+    });
   }
   return [...conteo.entries()]
-    .map(([hospital, premios]) => ({ hospital, premios }))
+    .map(([hospital, { premios, provincia }]) => ({ hospital, ...(provincia ? { provincia } : {}), premios }))
     .sort((a, b) => b.premios - a.premios || a.hospital.localeCompare(b.hospital, 'es'));
+}
+
+/**
+ * Nombre del hospital con su provincia entre paréntesis, p. ej. 'Hospital A (Sevilla)'.
+ * @param {string|null} hospital
+ * @param {string|null} [provincia]
+ * @returns {string|null}
+ */
+export function formatearHospital(hospital, provincia) {
+  if (!hospital) return null;
+  return provincia ? `${hospital} (${provincia})` : hospital;
 }
