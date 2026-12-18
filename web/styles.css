@@ -107,21 +107,21 @@ a { color: var(--primario); }
 .cabecera-marca {
   display: flex;
   align-items: center;
-  gap: 16px;
-  margin-top: 6px;
+  gap: 12px;
+  margin: 4px 0 8px;
 }
 
 .cabecera-logo {
-  width: 68px;
-  height: 68px;
+  width: 44px;
+  height: 44px;
   flex: 0 0 auto;
-  border-radius: 16px;
+  border-radius: 12px;
   border: 1px solid var(--borde);
   box-shadow: var(--sombra);
 }
 
 .cabecera h1 {
-  margin: 0 0 6px;
+  margin: 0;
   font-size: 1.85rem;
   line-height: 1.15;
   letter-spacing: -0.02em;
@@ -566,8 +566,8 @@ a { color: var(--primario); }
   }
 
   .cabecera-logo {
-    width: 76px;
-    height: 76px;
+    width: 52px;
+    height: 52px;
   }
 
   .layout {
