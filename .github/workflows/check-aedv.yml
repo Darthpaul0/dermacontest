@@ -13,7 +13,12 @@ on:
 
 permissions:
   issues: write
-  contents: read
+  contents: write
+  actions: write
+
+concurrency:
+  group: check-aedv
+  cancel-in-progress: false
 
 jobs:
   check:
@@ -29,19 +34,54 @@ jobs:
         id: aedv
         run: node scripts/check-aedv.mjs
 
-      - name: Open issue for new PDFs
+      - name: Install poppler-utils
         if: steps.aedv.outputs.has_new == 'true'
-        uses: actions/github-script@v7
+        run: sudo apt-get update && sudo apt-get install -y --no-install-recommends poppler-utils
+
+      - name: Extract and publish new convocatorias
+        id: extract
+        if: steps.aedv.outputs.has_new == 'true'
         env:
           NEW_PDFS: ${{ steps.aedv.outputs.new_pdfs }}
+          NVIDIA_API_KEY: ${{ secrets.NVIDIA_API_KEY }}
+          LLM_API_KEY: ${{ secrets.LLM_API_KEY }}
+          LLM_BASE_URL: ${{ secrets.LLM_BASE_URL }}
+          LLM_MODEL: ${{ secrets.LLM_MODEL }}
+        run: node scripts/extract-convocatoria.mjs
+
+      - name: Run tests before committing
+        if: steps.extract.outputs.published == 'true'
+        run: npm test
+
+      - name: Commit and push updated data
+        if: steps.extract.outputs.published == 'true'
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data/
+          if git diff --cached --quiet; then
+            echo "Sin cambios en data/"
+          else
+            git commit -m "Add new AEDV convocatoria(s) automatically"
+            git push origin HEAD:master
+            gh workflow run deploy-pages.yml
+          fi
+
+      - name: Open issue for PDFs needing manual review
+        if: steps.aedv.outputs.has_new == 'true' && steps.extract.outputs.failed_pdfs != ''
+        uses: actions/github-script@v7
+        env:
+          FAILED_PDFS: ${{ steps.extract.outputs.failed_pdfs }}
         with:
           script: |
-            const list = process.env.NEW_PDFS.split('\n').filter(Boolean).map(u => `- ${u}`).join('\n');
+            const list = process.env.FAILED_PDFS.split('\n').filter(Boolean).map(u => `- ${u}`).join('\n');
             await github.rest.issues.create({
               owner: context.repo.owner,
               repo: context.repo.repo,
-              title: `Nuevos PDFs detectados en AEDV (${new Date().toISOString().slice(0, 10)})`,
-              body: `Se han detectado PDFs en https://aedv.es/becas/ que aún no están en \`data/\`:\n\n${list}`
+              title: `PDFs de AEDV que requieren revisión manual (${new Date().toISOString().slice(0, 10)})`,
+              body: `No se pudieron extraer automáticamente las siguientes convocatorias de https://aedv.es/becas/:\n\n${list}`
             });
 
       - name: Send Telegram alert
