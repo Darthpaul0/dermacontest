@@ -4,13 +4,27 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Dermacontest</title>
+  <script>
+    try {
+      const t = localStorage.getItem('dermacontest-theme');
+      if (t === 'dark' || t === 'light') document.documentElement.dataset.theme = t;
+    } catch {}
+  </script>
   <link rel="stylesheet" href="styles.css">
   <script type="module" src="js/app.js"></script>
 </head>
 <body>
   <main class="contenedor">
     <header class="cabecera">
-      <p class="eyebrow">Calendario oficial · AEDV</p>
+      <div class="cabecera-top">
+        <p class="eyebrow">Calendario oficial · AEDV</p>
+        <button type="button" class="boton-tema" id="boton-tema" aria-pressed="false" aria-label="Cambiar a modo oscuro">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
+          </svg>
+          <span>Modo oscuro</span>
+        </button>
+      </div>
       <h1>Dermacontest</h1>
       <p class="intro">Concursos, premios y becas de la AEDV para residentes de dermatología.</p>
       <div class="cabecera-acciones">

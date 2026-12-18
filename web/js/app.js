@@ -5,6 +5,7 @@ import {
   rankingHospitales,
   seleccionarAnioPorDefecto,
 } from './filters.js';
+import { initThemeToggle } from './theme.js';
 
 const DATA_DIR = location.pathname.includes('/web/') ? '../data' : './data';
 const URL_ANIOS = `${DATA_DIR}/anios.json`;
@@ -59,6 +60,7 @@ const elResultados = document.getElementById('resultados');
 const elContador = document.getElementById('contador');
 const elTabConvocatorias = document.getElementById('tab-convocatorias');
 const elTabHall = document.getElementById('tab-hall-of-fame');
+initThemeToggle(document.getElementById('boton-tema'));
 
 function el(tag, texto, clase) {
   const e = document.createElement(tag);

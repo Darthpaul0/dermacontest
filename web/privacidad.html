@@ -4,12 +4,27 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Privacidad y contacto · Dermacontest</title>
+  <script>
+    try {
+      const t = localStorage.getItem('dermacontest-theme');
+      if (t === 'dark' || t === 'light') document.documentElement.dataset.theme = t;
+    } catch {}
+  </script>
   <link rel="stylesheet" href="styles.css">
+  <script type="module">import { initThemeToggle } from './js/theme.js'; initThemeToggle(document.getElementById('boton-tema'));</script>
 </head>
 <body>
   <main class="contenedor">
     <header class="cabecera">
-      <p class="eyebrow">Información legal · RGPD</p>
+      <div class="cabecera-top">
+        <p class="eyebrow">Información legal · RGPD</p>
+        <button type="button" class="boton-tema" id="boton-tema" aria-pressed="false" aria-label="Cambiar a modo oscuro">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
+          </svg>
+          <span>Modo oscuro</span>
+        </button>
+      </div>
       <h1>Privacidad y contacto</h1>
       <p class="intro">Cómo trata los datos Dermacontest y cómo solicitar la retirada de información.</p>
       <div class="cabecera-acciones">
