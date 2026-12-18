@@ -111,10 +111,16 @@ a { color: var(--primario); }
   margin: 4px 0 8px;
 }
 
+.cabecera-logo-enlace {
+  display: inline-flex;
+  flex: 0 0 auto;
+  border-radius: 12px;
+}
+
 .cabecera-logo {
+  display: block;
   width: 44px;
   height: 44px;
-  flex: 0 0 auto;
   border-radius: 12px;
   border: 1px solid var(--borde);
   box-shadow: var(--sombra);
