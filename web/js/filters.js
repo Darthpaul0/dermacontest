@@ -77,16 +77,76 @@ export function filtrarYOrdenar(convocatorias, opciones = {}, hoy) {
     .sort((a, b) => compararConvocatorias(a, b, hoy));
 }
 
+// Provincias (claves normalizadas: sin acentos, minúsculas, sin espacios sobrantes) agrupadas por Comunidad Autónoma.
+// Incluye las formas cooficiales. Ceuta y Melilla son ciudades autónomas: se devuelven con su propio nombre.
+const PROVINCIAS_POR_COMUNIDAD = {
+  'Andalucía': ['almeria', 'cadiz', 'cordoba', 'granada', 'huelva', 'jaen', 'malaga', 'sevilla'],
+  'Aragón': ['huesca', 'teruel', 'zaragoza'],
+  'Principado de Asturias': ['asturias'],
+  'Islas Baleares': ['islas baleares', 'illes balears', 'baleares'],
+  'Canarias': ['las palmas', 'santa cruz de tenerife'],
+  'Cantabria': ['cantabria'],
+  'Castilla y León': ['avila', 'burgos', 'leon', 'palencia', 'salamanca', 'segovia', 'soria', 'valladolid', 'zamora'],
+  'Castilla-La Mancha': ['albacete', 'ciudad real', 'cuenca', 'guadalajara', 'toledo'],
+  'Cataluña': ['barcelona', 'girona', 'gerona', 'lleida', 'lerida', 'tarragona'],
+  'Comunidad Valenciana': ['alicante', 'alacant', 'castellon', 'castello', 'valencia'],
+  'Extremadura': ['badajoz', 'caceres'],
+  'Galicia': ['a coruna', 'la coruna', 'lugo', 'ourense', 'orense', 'pontevedra'],
+  'Comunidad de Madrid': ['madrid'],
+  'Región de Murcia': ['murcia'],
+  'Comunidad Foral de Navarra': ['navarra'],
+  'País Vasco': ['alava', 'araba', 'bizkaia', 'vizcaya', 'gipuzkoa', 'guipuzcoa'],
+  'La Rioja': ['la rioja', 'rioja'],
+  'Ceuta': ['ceuta'],
+  'Melilla': ['melilla'],
+};
+
+const COMUNIDAD_POR_PROVINCIA = new Map(
+  Object.entries(PROVINCIAS_POR_COMUNIDAD).flatMap(([comunidad, provincias]) =>
+    provincias.map(provincia => [provincia, comunidad])),
+);
+
+function normalizarProvincia(texto) {
+  return String(texto).normalize('NFD').replace(/\p{M}/gu, '').toLowerCase().trim();
+}
+
 /**
- * Filtra ganadores por año y ordena por año descendente, evento y premio.
+ * Comunidad Autónoma (nombre canónico en español) de una provincia.
+ * @param {string|null|undefined} provincia
+ * @returns {string|null} null si no se reconoce
+ */
+export function comunidadAutonomaDeProvincia(provincia) {
+  if (provincia == null) return null;
+  return COMUNIDAD_POR_PROVINCIA.get(normalizarProvincia(provincia)) ?? null;
+}
+
+/**
+ * Comunidades Autónomas presentes en los ganadores, únicas y ordenadas.
+ * Ignora los ganadores cuya provincia no se reconoce.
  * @param {object[]} ganadores
- * @param {{anio?: number|string}} opciones
+ * @returns {string[]}
+ */
+export function comunidadesAutonomasDisponibles(ganadores) {
+  const comunidades = new Set();
+  for (const g of ganadores) {
+    const comunidad = comunidadAutonomaDeProvincia(g.provincia);
+    if (comunidad) comunidades.add(comunidad);
+  }
+  return [...comunidades].sort((a, b) => a.localeCompare(b, 'es'));
+}
+
+/**
+ * Filtra ganadores por año y comunidad, y ordena por año descendente, evento y premio.
+ * @param {object[]} ganadores
+ * @param {{anio?: number|string, comunidad?: string}} opciones
+ *   comunidad: 'todas' o nombre canónico de la Comunidad Autónoma
  * @returns {object[]}
  */
 export function filtrarGanadores(ganadores, opciones = {}) {
-  const { anio = 'todos' } = opciones;
+  const { anio = 'todos', comunidad = 'todas' } = opciones;
   return ganadores
     .filter(g => anio === 'todos' || g.anio === anio)
+    .filter(g => comunidad === 'todas' || comunidadAutonomaDeProvincia(g.provincia) === comunidad)
     .sort((a, b) =>
       b.anio - a.anio ||
       a.evento.localeCompare(b.evento, 'es') ||

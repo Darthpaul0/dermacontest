@@ -4,6 +4,8 @@ import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import path from 'node:path';
 import {
+  comunidadAutonomaDeProvincia,
+  comunidadesAutonomasDisponibles,
   estadoConvocatoria,
   filtrarGanadores,
   filtrarYOrdenar,
@@ -235,13 +237,84 @@ test('formatearHospital: sin hospital devuelve null', () => {
   assert.equal(formatearHospital(null, 'Sevilla'), null);
 });
 
+test('filtrarGanadores: comunidad "todas" no filtra por comunidad', () => {
+  const lista = [
+    { anio: 2026, evento: 'E', premio: 'P', provincia: 'Sevilla' },
+    { anio: 2026, evento: 'E', premio: 'Q', provincia: 'Madrid' },
+  ];
+  assert.equal(filtrarGanadores(lista, { comunidad: 'todas' }).length, 2);
+  assert.equal(filtrarGanadores(lista).length, 2);
+});
+
+test('filtrarGanadores: filtra por comunidad autónoma derivada de la provincia', () => {
+  const lista = [
+    { anio: 2026, evento: 'E', premio: 'P', provincia: 'Sevilla' },
+    { anio: 2026, evento: 'E', premio: 'Q', provincia: 'Cádiz' },
+    { anio: 2026, evento: 'E', premio: 'R', provincia: 'Madrid' },
+  ];
+  const r = filtrarGanadores(lista, { comunidad: 'Andalucía' });
+  assert.deepEqual(r.map(g => g.provincia).sort(), ['Cádiz', 'Sevilla']);
+});
+
+test('filtrarGanadores: combina anio y comunidad', () => {
+  const lista = [
+    { anio: 2025, evento: 'E', premio: 'P', provincia: 'Sevilla' },
+    { anio: 2026, evento: 'E', premio: 'Q', provincia: 'Sevilla' },
+    { anio: 2026, evento: 'E', premio: 'R', provincia: 'Madrid' },
+  ];
+  const r = filtrarGanadores(lista, { anio: 2026, comunidad: 'Andalucía' });
+  assert.deepEqual(r.map(g => g.premio), ['Q']);
+});
+
+test('comunidadAutonomaDeProvincia: mapea provincias a su comunidad autónoma', () => {
+  assert.equal(comunidadAutonomaDeProvincia('Sevilla'), 'Andalucía');
+  assert.equal(comunidadAutonomaDeProvincia('Cádiz'), 'Andalucía');
+  assert.equal(comunidadAutonomaDeProvincia('Granada'), 'Andalucía');
+  assert.equal(comunidadAutonomaDeProvincia('Madrid'), 'Comunidad de Madrid');
+  assert.equal(comunidadAutonomaDeProvincia('Vizcaya'), 'País Vasco');
+  assert.equal(comunidadAutonomaDeProvincia('Bizkaia'), 'País Vasco');
+  assert.equal(comunidadAutonomaDeProvincia('Barcelona'), 'Cataluña');
+  assert.equal(comunidadAutonomaDeProvincia('Guadalajara'), 'Castilla-La Mancha');
+  assert.equal(comunidadAutonomaDeProvincia('Valencia'), 'Comunidad Valenciana');
+  assert.equal(comunidadAutonomaDeProvincia('Murcia'), 'Región de Murcia');
+  assert.equal(comunidadAutonomaDeProvincia('Salamanca'), 'Castilla y León');
+  assert.equal(comunidadAutonomaDeProvincia('A Coruña'), 'Galicia');
+  assert.equal(comunidadAutonomaDeProvincia('La Coruña'), 'Galicia');
+});
+
+test('comunidadAutonomaDeProvincia: ignora mayúsculas, acentos y espacios', () => {
+  assert.equal(comunidadAutonomaDeProvincia('  SEVILLA '), 'Andalucía');
+  assert.equal(comunidadAutonomaDeProvincia('cadiz'), 'Andalucía');
+});
+
+test('comunidadAutonomaDeProvincia: null o desconocida devuelve null', () => {
+  assert.equal(comunidadAutonomaDeProvincia(null), null);
+  assert.equal(comunidadAutonomaDeProvincia(undefined), null);
+  assert.equal(comunidadAutonomaDeProvincia('Atlantis'), null);
+});
+
+test('comunidadesAutonomasDisponibles: devuelve únicas y ordenadas, ignorando provincias desconocidas', () => {
+  const lista = [
+    { provincia: 'Vizcaya' },
+    { provincia: 'Sevilla' },
+    { provincia: 'Cádiz' },
+    { provincia: 'Barcelona' },
+    { provincia: 'Atlantis' },
+    { provincia: null },
+    {},
+  ];
+  assert.deepEqual(comunidadesAutonomasDisponibles(lista), ['Andalucía', 'Cataluña', 'País Vasco']);
+});
+
 test('ganadores.json real: carga correctamente y genera ranking válido', () => {
   const datos = JSON.parse(readFileSync(GANADORES_PATH, 'utf8'));
   assert.ok(Array.isArray(datos.ganadores) && datos.ganadores.length > 0);
   for (const g of datos.ganadores) {
     if (!g.hospital) continue;
     assert.ok(typeof g.provincia === 'string' && g.provincia.trim().length > 0, `${g.id} sin provincia`);
+    assert.equal(typeof comunidadAutonomaDeProvincia(g.provincia), 'string', `${g.id}: provincia sin comunidad`);
   }
+  assert.ok(comunidadesAutonomasDisponibles(datos.ganadores).length > 0);
   const ranking = rankingHospitales(datos.ganadores);
   assert.ok(ranking.length > 0);
   assert.ok(ranking[0].premios >= ranking[ranking.length - 1].premios);

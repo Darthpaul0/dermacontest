@@ -1,4 +1,5 @@
 import {
+  comunidadesAutonomasDisponibles,
   estadoConvocatoria,
   filtrarGanadores,
   filtrarYOrdenar,
@@ -53,6 +54,7 @@ let convocatorias = [];
 let vistaActiva = 'convocatorias';
 let datosGanadores = null;
 let filtroAnioGanadores = 'todos';
+let filtroComunidadGanadores = 'todas';
 
 const elFiltros = document.getElementById('filtros');
 const elBotonFiltros = document.getElementById('boton-filtros');
@@ -169,7 +171,8 @@ function enlaceBoton(texto, href, secundario) {
 
 function actualizarBotonFiltros() {
   if (vistaActiva === 'hall-of-fame') {
-    elTextoBotonFiltros.textContent = filtroAnioGanadores !== 'todos' ? 'Filtros (1)' : 'Filtros';
+    const activos = contarFiltrosGanadoresActivos();
+    elTextoBotonFiltros.textContent = activos > 0 ? `Filtros (${activos})` : 'Filtros';
     return;
   }
   const activos =
@@ -195,7 +198,7 @@ function renderResultados() {
   elResultados.replaceChildren(...lista.map(c => crearTarjeta(c, hoy)));
 }
 
-function crearGrupoFiltro({ clave, etiqueta, opciones }) {
+function crearGrupoChips({ clave, etiqueta, opciones, valorActual, alElegir }) {
   const idEtiqueta = `filtro-${clave}`;
   const grupo = el('div', null, 'grupo-filtro');
   grupo.setAttribute('role', 'group');
@@ -208,24 +211,36 @@ function crearGrupoFiltro({ clave, etiqueta, opciones }) {
   for (const [valor, texto] of opciones) {
     const chip = el('button', texto, 'chip');
     chip.type = 'button';
-    chip.setAttribute('aria-pressed', String(filtros[clave] === valor));
+    chip.setAttribute('aria-pressed', String(valorActual() === valor));
     chip.addEventListener('click', async () => {
-      if (filtros[clave] === valor) return;
-      filtros[clave] = valor;
+      if (valorActual() === valor) return;
       for (const otro of chips.children) {
         otro.setAttribute('aria-pressed', String(otro === chip));
       }
-      if (clave === 'anio') {
-        await cargarYRenderizarAnio(valor);
-      } else {
-        renderResultados();
-      }
+      await alElegir(valor);
     });
     chips.append(chip);
   }
 
   grupo.append(titulo, chips);
   return grupo;
+}
+
+function crearGrupoFiltro({ clave, etiqueta, opciones }) {
+  return crearGrupoChips({
+    clave,
+    etiqueta,
+    opciones,
+    valorActual: () => filtros[clave],
+    alElegir: async valor => {
+      filtros[clave] = valor;
+      if (clave === 'anio') {
+        await cargarYRenderizarAnio(valor);
+      } else {
+        renderResultados();
+      }
+    },
+  });
 }
 
 function construirFiltros() {
@@ -239,31 +254,29 @@ function construirFiltros() {
 
 function construirFiltrosGanadores() {
   const anios = [...new Set(datosGanadores.ganadores.map(g => g.anio))].sort((a, b) => b - a);
-  const grupo = el('div', null, 'grupo-filtro');
-  grupo.setAttribute('role', 'group');
-  grupo.setAttribute('aria-labelledby', 'filtro-anio-ganadores');
-
-  const titulo = el('span', 'Año', 'etiqueta-filtro');
-  titulo.id = 'filtro-anio-ganadores';
-
-  const chips = el('div', null, 'chips');
-  for (const [valor, texto] of [['todos', 'Todos'], ...anios.map(a => [a, String(a)])]) {
-    const chip = el('button', texto, 'chip');
-    chip.type = 'button';
-    chip.setAttribute('aria-pressed', String(filtroAnioGanadores === valor));
-    chip.addEventListener('click', () => {
-      if (filtroAnioGanadores === valor) return;
-      filtroAnioGanadores = valor;
-      for (const otro of chips.children) {
-        otro.setAttribute('aria-pressed', String(otro === chip));
-      }
-      renderHallOfFame();
-    });
-    chips.append(chip);
-  }
-
-  grupo.append(titulo, chips);
-  elFiltros.replaceChildren(grupo);
+  const comunidades = comunidadesAutonomasDisponibles(datosGanadores.ganadores);
+  elFiltros.replaceChildren(
+    crearGrupoChips({
+      clave: 'anio-ganadores',
+      etiqueta: 'Año',
+      opciones: [['todos', 'Todos'], ...anios.map(a => [a, String(a)])],
+      valorActual: () => filtroAnioGanadores,
+      alElegir: valor => {
+        filtroAnioGanadores = valor;
+        renderHallOfFame();
+      },
+    }),
+    crearGrupoChips({
+      clave: 'comunidad-ganadores',
+      etiqueta: 'Comunidad Autónoma',
+      opciones: [['todas', 'Todas'], ...comunidades.map(c => [c, c])],
+      valorActual: () => filtroComunidadGanadores,
+      alElegir: valor => {
+        filtroComunidadGanadores = valor;
+        renderHallOfFame();
+      },
+    }),
+  );
 }
 
 function crearRankingHospitales(ganadores) {
@@ -323,8 +336,15 @@ function crearTarjetaGanador(g) {
   return article;
 }
 
+function contarFiltrosGanadoresActivos() {
+  return (filtroAnioGanadores !== 'todos' ? 1 : 0) + (filtroComunidadGanadores !== 'todas' ? 1 : 0);
+}
+
 function renderHallOfFame() {
-  const lista = filtrarGanadores(datosGanadores.ganadores, { anio: filtroAnioGanadores });
+  const lista = filtrarGanadores(datosGanadores.ganadores, {
+    anio: filtroAnioGanadores,
+    comunidad: filtroComunidadGanadores,
+  });
   actualizarBotonFiltros();
   elContador.textContent = `Mostrando ${lista.length} de ${datosGanadores.ganadores.length} premios registrados`;
 
@@ -333,7 +353,7 @@ function renderHallOfFame() {
     elementos.push(el('p', datosGanadores.nota, 'nota-gdpr'));
   }
   if (lista.length === 0) {
-    elementos.push(el('p', 'No hay ganadores registrados para este año.', 'vacio'));
+    elementos.push(el('p', 'No hay ganadores registrados para estos filtros.', 'vacio'));
   } else {
     elementos.push(...lista.map(crearTarjetaGanador));
   }
