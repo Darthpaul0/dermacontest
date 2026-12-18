@@ -336,14 +336,19 @@ export function writeGithubOutput({ published, publishedPdfs, failedPdfs }, outP
 }
 
 async function main() {
+  const dryRun = process.env.DRY_RUN === 'true' || process.argv.includes('--dry-run');
   const urls = [...(process.env.NEW_PDFS ?? '').split('\n'), ...process.argv.slice(2)]
     .map(u => u.trim())
-    .filter(Boolean);
+    .filter(u => u && u !== '--dry-run');
   const publishedPdfs = [];
   const failedPdfs = [];
 
   const config = resolveLlmConfig(process.env);
   if (!config) {
+    if (dryRun) {
+      console.error('Sin API key de LLM (NVIDIA_API_KEY, LLM_API_KEY u OPENAI_API_KEY).');
+      process.exit(1);
+    }
     console.warn('Sin API key de LLM (NVIDIA_API_KEY, LLM_API_KEY u OPENAI_API_KEY): no se extrae nada.');
     failedPdfs.push(...urls.map(u => `${u} (no_llm_api_key)`));
   } else {
@@ -358,6 +363,10 @@ async function main() {
           fallbackYear: new Date().getUTCFullYear(),
           config,
         });
+        if (dryRun) {
+          console.log(`[DRY RUN] Extraída (${anio}) desde ${url}:\n${JSON.stringify(entry, null, 2)}`);
+          continue;
+        }
         const result = upsertConvocatoriaIntoData({ dataDir: DATA_DIR, entry, anio });
         if (!result.added) throw new Error(result.reason);
         existingIds.add(entry.id);
@@ -365,13 +374,16 @@ async function main() {
         console.log(`Publicada ${entry.id} (${anio}) desde ${url}`);
       } catch (err) {
         console.error(`Fallo con ${url}: ${err.message}`);
+        if (dryRun) process.exitCode = 1;
         const safeMsg = err.message.replace(/[\r\n\t`]/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 200);
         failedPdfs.push(`${url} (${safeMsg})`);
       }
     }
   }
 
-  writeGithubOutput({ published: publishedPdfs.length > 0, publishedPdfs, failedPdfs });
+  if (!dryRun) {
+    writeGithubOutput({ published: publishedPdfs.length > 0, publishedPdfs, failedPdfs });
+  }
 }
 
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {

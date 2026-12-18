@@ -10,6 +10,11 @@ on:
         required: false
         type: boolean
         default: false
+      test_extract:
+        description: 'Probar extracción de PDF con IA (dry-run, sin guardar)'
+        required: false
+        type: boolean
+        default: false
 
 permissions:
   issues: write
@@ -35,8 +40,18 @@ jobs:
         run: node scripts/check-aedv.mjs
 
       - name: Install poppler-utils
-        if: steps.aedv.outputs.has_new == 'true'
+        if: steps.aedv.outputs.has_new == 'true' || inputs.test_extract == true
         run: sudo apt-get update && sudo apt-get install -y --no-install-recommends poppler-utils
+
+      - name: Test PDF extraction (dry-run)
+        if: inputs.test_extract == true
+        env:
+          DRY_RUN: 'true'
+          NVIDIA_API_KEY: ${{ secrets.NVIDIA_API_KEY }}
+          LLM_API_KEY: ${{ secrets.LLM_API_KEY }}
+          LLM_BASE_URL: ${{ secrets.LLM_BASE_URL }}
+          LLM_MODEL: ${{ secrets.LLM_MODEL }}
+        run: node scripts/extract-convocatoria.mjs "https://aedv.es/wp-content/uploads/2026/02/1.-Premios-Casos-clinicos-La-Roche-Posay.pdf"
 
       - name: Extract and publish new convocatorias
         id: extract
